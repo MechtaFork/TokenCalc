@@ -33,6 +33,13 @@ describe('Claude images: the published table', () => {
     expect(claudeResize(1075, 1520, 'standard')).toEqual([924, 1307]);
     expect(claudeResize(1075, 1520, 'high')).toEqual([1075, 1520]);
   });
+  it('squares hit the token budget, not the edge: 3000x3000 -> 1092x1092 (standard), 4000x4000 -> 1932x1932, 4761 (high)', () => {
+    expect(claudeImage(3000, 3000, 'standard')).toMatchObject({ size: [1092, 1092], tokens: 1521 });
+    expect(claudeImage(4000, 4000, 'high')).toMatchObject({ size: [1932, 1932], tokens: 4761 });
+    expect(claudeImage(5000, 2000, 'high')).toMatchObject({ size: [2576, 1030], tokens: 3404 });
+    // 2074x1773 needs 75*64 = 4800 patches: just over the 4784 budget, so it shrinks by 2 px
+    expect(claudeImage(2074, 1773, 'high')).toMatchObject({ size: [2072, 1771], tokens: 4736 });
+  });
   it('round half to even like the API', () => {
     expect(roundHalfEven(2.5)).toBe(2);
     expect(roundHalfEven(3.5)).toBe(4);
@@ -123,6 +130,7 @@ describe('OpenAI images', () => {
 describe('Gemini images', () => {
   it('<= 384 on both sides is 258', () => expect(geminiTileImage(384, 384).tokens).toBe(258));
   it('bigger pictures: 768px tiles of 258', () => expect(geminiTileImage(1000, 800).tokens).toBe(4 * 258));
+  it('one small side is not enough for the flat 258: 300x1000 is two tiles', () => expect(geminiTileImage(300, 1000).tokens).toBe(2 * 258));
   it('Gemini 4/3: a fixed 1120 by default', () => expect(imageTokens(modelById('gemini-4-hydrogen'), 4000, 3000).tokens).toBe(1120));
 });
 

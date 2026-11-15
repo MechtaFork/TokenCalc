@@ -305,7 +305,8 @@ function renderFolder(m) {
 
 function renderResult(rows, items) {
   const general = generalEstimate(rows);
-  const anyRough = rows.some((r) => r.rough);
+  // open models waiting for their tokenizer do not make the general number rough
+  const anyRough = rows.some((r) => r.rough && !r.missingTokenizer);
   $('general').textContent = fmtInt(S.lang, general);
   $('general-note').textContent = anyRough ? t('generalRough') : t('generalNote');
 

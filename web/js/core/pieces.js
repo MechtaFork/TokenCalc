@@ -2,6 +2,8 @@
 // of a UTF-8 character (decoded as U+FFFD); such tokens are joined with the next ones until the
 // piece decodes cleanly.
 
+const REPLACEMENT = String.fromCharCode(0xfffd);
+
 /**
  * @param ids     token ids
  * @param decode  (ids[]) => string
@@ -16,7 +18,7 @@ export function tokenPieces(ids, decode, limit = 4000) {
     if (pieces.length >= limit) break;
     pending.push(ids[i]);
     const s = decode(pending);
-    if (!s.includes('�') || pending.length >= 4) {
+    if (!s.includes(REPLACEMENT) || pending.length >= 4) {
       pieces.push(s);
       used += pending.length;
       pending = [];

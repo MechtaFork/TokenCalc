@@ -71,6 +71,13 @@ describe('history and storage', () => {
     }), { seed: 9 });
     expect(addHistory([], { title: 'x' })).toEqual([]);
   });
+  it('40 different counts keep exactly the newest 30', () => {
+    let list = [];
+    for (let i = 0; i < 40; i++) list = addHistory(list, { title: 't' + i, tokens: i, at: i });
+    expect(list.length).toBe(30);
+    expect(list[0].title).toBe('t39');
+    expect(list[29].title).toBe('t10');
+  });
   it('save then load gives the same list', () => {
     const s = memStorage();
     const list = [{ title: 'a', tokens: 3, at: 5 }];

@@ -1,0 +1,105 @@
+# TokenCalc
+
+**English** · [Русский](README.ru.md)
+
+[![Status](https://img.shields.io/badge/status-0.1.0_not_released-orange)](CHANGELOG.md) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript) [![Website](https://img.shields.io/badge/Website-open-0A84FF?logo=googlechrome&logoColor=white)](https://alexalesha.github.io/TokenCalc/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+
+Code, tests and docs are written by Claude (Anthropic) in Claude Code. Ideas, testing and decisions - Alexey.
+
+A token calculator in the browser. Paste a text or code, drop pictures, PDFs, Word documents or a whole
+folder - and see how many tokens it takes in Claude, GPT, Gemini and open models (Llama 3, Qwen3,
+DeepSeek), what the request costs and how much of the context window it fills. Nothing leaves the page
+unless you press a button for it.
+
+**Not released yet** - version 0.1.0 is waiting for Alexey's check.
+
+![Main screen](docs/screens/main-en.png)
+
+| Light theme | Phone | Tokens in the text |
+| --- | --- | --- |
+| ![Light](docs/screens/light.png) | ![Phone](docs/screens/phone.png) | ![Highlight](docs/screens/highlight.png) |
+
+## What it does
+
+- **Any input:** typed text, a picture pasted with Ctrl+V, files, pictures, PDFs (text and pages), .docx
+  and folders (node_modules, .git, build folders, binary and packed files are skipped; the heaviest files
+  are listed).
+- **21 models in four families**, a general "about this in any model" number, a table sorted by tokens,
+  price or window share and filtered by family.
+- **Price** of the request with the answer length, the prompt cache and long-context rates (Claude Haiku
+  5.5 over 100K, GPT over 272K). Every price can be edited.
+- **Context window** bar for every model, "does not fit" with the overflow.
+- **Tokens in the text:** each token coloured, by GPT (o200k) or an open tokenizer.
+- **How to spend less:** shrink a photo, send text instead of a PDF, drop extra spaces, the cache - with the
+  saving in tokens.
+- **Text statistics, history** of the last 30 counts, a rough **subscription** card, five themes as in
+  Paint, Russian and English, built-in help.
+
+## How it counts
+
+| Family | Text | Pictures | PDF |
+| --- | --- | --- | --- |
+| Claude 4.7+ (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) | o200k × 1.45 (±5 %), exact with an API key | ⌈w/28⌉×⌈h/28⌉ after the resize to 2576 px / 4784 tokens | text + every page as a picture |
+| Claude 4.6 and older | o200k × 1.21 (±15 %) | the same, 1568 px / 1568 tokens | the same |
+| OpenAI | o200k_base, exact | 32 px patches × 1.2 (budget per model) or 512 px tiles | text + pages |
+| Gemini 4 / 3 | ≈ o200k (±15 %), exact with an API key | 1120 per picture | 560 per page |
+| Llama 3, Qwen3, DeepSeek V3.1 | their tokenizer.json, exact (downloaded on request) | - | text only |
+
+Claude does not publish its tokenizer. The factor 1.45 was measured on Claude Opus 5.5: Russian prose,
+English markdown and JavaScript gave 1.40, 1.48 and 1.45 Claude tokens per o200k token
+([docs/calibration.md](docs/calibration.md)). The picture rules are the published ones: the test suite
+checks every example of the Anthropic and OpenAI docs.
+
+**Exact counts:** with an Anthropic key the page calls `count_tokens` (free), with a Gemini key -
+`countTokens`. The key goes only to that provider, in a header (never in a URL), and is kept in the browser
+only if you tick "Remember".
+
+## Running
+
+In the browser: https://alexalesha.github.io/TokenCalc/ (once Pages is enabled). Locally - the page uses
+ES modules, so it needs a tiny server:
+
+```bash
+npm ci
+```
+
+```bash
+npm run serve
+```
+
+then open http://127.0.0.1:4180/.
+
+## Checks
+
+```bash
+npm run test:cov
+```
+
+```bash
+npm run test:web
+```
+
+```bash
+npm run mutate
+```
+
+- **Core laws (vitest + fast-check, 82):** the tables of the Anthropic and OpenAI docs, resized pictures
+  never exceed the limits and keep the aspect, adding an input never lowers a total, the total is the sum
+  of its parts, cost is linear, long-context and cache rates, token pieces join back into the text (any
+  Unicode), history never grows past 30 and survives broken storage, both languages have the same keys.
+- **Branch coverage:** 97.5 % of the core and all code without a window (threshold 90 %, in CI).
+- **Page (Playwright, headless Chromium, 21):** no network without a button, pictures, clipboard, PDF,
+  .docx, broken files, folders, sorting and filters, highlight, mocked exact counts (the key never in a
+  URL), five themes readable, both languages, help, broken saved data, history, prices, 360/768/1920 px
+  without horizontal scroll or overlaps, 20 rounds without memory growth.
+- **Mutants:** `tools/mutate.js` breaks one rule at a time (30 mutants), every one is caught.
+
+## Third-party code
+
+`web/vendor/` (rebuilt by `npm run vendor`): gpt-tokenizer (MIT), @huggingface/tokenizers (Apache-2.0),
+pdf.js (Apache-2.0), mammoth (BSD-2-Clause). The open tokenizers are downloaded from Hugging Face at run
+time and are not part of the repository.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

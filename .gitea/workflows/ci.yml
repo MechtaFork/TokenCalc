@@ -1,0 +1,27 @@
+# Checks on the home Gitea, on the PC runner (label windows).
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Laws
+    runs-on: windows
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Vendor files match the packages
+        run: node tools/vendor.js --check
+      - name: Core laws (vitest, coverage by branches >= 90 %)
+        run: npx vitest run --coverage
+      - name: Page in headless Chromium (Playwright, one worker)
+        run: |
+          npx playwright install chromium
+          npx playwright test --workers=1
+# The mutants (npm run mutate) stay local: 30 full test runs.

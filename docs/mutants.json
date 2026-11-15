@@ -1,0 +1,126 @@
+{
+  "killed": 30,
+  "total": 30,
+  "results": [
+    {
+      "name": "claude-patch-size",
+      "status": "killed"
+    },
+    {
+      "name": "claude-high-edge",
+      "status": "killed"
+    },
+    {
+      "name": "claude-std-tokens",
+      "status": "killed"
+    },
+    {
+      "name": "half-even",
+      "status": "killed"
+    },
+    {
+      "name": "resize-portrait",
+      "status": "killed"
+    },
+    {
+      "name": "patch-mult",
+      "status": "killed"
+    },
+    {
+      "name": "patch-snap",
+      "status": "killed"
+    },
+    {
+      "name": "tile-short-side",
+      "status": "killed"
+    },
+    {
+      "name": "gemini-small",
+      "status": "killed"
+    },
+    {
+      "name": "claude-factor",
+      "status": "killed"
+    },
+    {
+      "name": "old-claude-factor",
+      "status": "killed"
+    },
+    {
+      "name": "rough-cyrillic",
+      "status": "killed"
+    },
+    {
+      "name": "squeeze-indent",
+      "status": "killed"
+    },
+    {
+      "name": "pdf-dpi",
+      "status": "killed"
+    },
+    {
+      "name": "gemini-pdf-text",
+      "status": "killed"
+    },
+    {
+      "name": "long-context",
+      "status": "killed"
+    },
+    {
+      "name": "cache-price",
+      "status": "killed"
+    },
+    {
+      "name": "window-output",
+      "status": "killed"
+    },
+    {
+      "name": "general-median",
+      "status": "killed"
+    },
+    {
+      "name": "hf-missing",
+      "status": "killed"
+    },
+    {
+      "name": "skip-dirs",
+      "status": "killed"
+    },
+    {
+      "name": "binary-sniff",
+      "status": "killed"
+    },
+    {
+      "name": "history-max",
+      "status": "killed"
+    },
+    {
+      "name": "history-dedupe",
+      "status": "killed"
+    },
+    {
+      "name": "pieces-join",
+      "status": "killed"
+    },
+    {
+      "name": "gemini-key-header",
+      "status": "killed"
+    },
+    {
+      "name": "browser-header",
+      "status": "killed"
+    },
+    {
+      "name": "theme-default",
+      "status": "killed"
+    },
+    {
+      "name": "tip-image",
+      "status": "killed"
+    },
+    {
+      "name": "price-override",
+      "status": "killed"
+    }
+  ]
+}

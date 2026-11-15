@@ -38,6 +38,11 @@ describe('catalog', () => {
 });
 
 describe('text estimates', () => {
+  it('the Claude factor is the one measured on 15.11.2026 (1.40-1.48 over o200k on RU, EN, code)', () => {
+    expect(CLAUDE_PER_O200K).toBeGreaterThanOrEqual(1.4);
+    expect(CLAUDE_PER_O200K).toBeLessThanOrEqual(1.48);
+    expect(textTokensFromO200k('claude', 1000)).toBe(1450);
+  });
   it('o200k is exact, Claude is the measured factor, old Claude below new', () => {
     expect(textTokensFromO200k('o200k', 1000)).toBe(1000);
     expect(textTokensFromO200k('claude', 1000)).toBe(Math.ceil(1000 * CLAUDE_PER_O200K));
