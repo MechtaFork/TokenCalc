@@ -1,14 +1,15 @@
 // Text: estimates for models whose tokenizer is not public, and plain statistics.
 
 // Claude 4.7+ tokens per o200k token, measured 15.11.2026 on Claude Opus 5.5 (usage deltas of real
-// requests): Russian prose 1.40, English markdown 1.48, JavaScript 1.45. See docs/calibration.md.
-export const CLAUDE_PER_O200K = 1.45;
+// requests, 13 samples: prose, markdown, code, JSON, CSV, YAML, HTML; 1.36-1.51, all together 1.44).
+// See docs/calibration.md.
+export const CLAUDE_PER_O200K = 1.44;
 // Claude 4.6 and older: the new tokenizer uses 1.0-1.35x the old one; the middle is taken.
 export const CLAUDE_OLD_PER_O200K = CLAUDE_PER_O200K / 1.2;
 // Gemini: no public tokenizer; its 256K vocabulary splits text close to o200k.
 export const GEMINI_PER_O200K = 1.0;
 
-export const ESTIMATE_SPREAD = { claude: 0.05, 'claude-old': 0.15, gemini: 0.15, o200k: 0, hf: 0 };
+export const ESTIMATE_SPREAD = { claude: 0.06, 'claude-old': 0.15, gemini: 0.15, o200k: 0, hf: 0 };
 
 /** Tokens of a text for a model kind, from the o200k count (exact for 'o200k'). */
 export function textTokensFromO200k(kind, o200k) {

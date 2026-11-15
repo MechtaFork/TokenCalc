@@ -2,7 +2,7 @@
 // Each tip is {code, save, ...numbers}; the page turns the code into words in its language.
 
 import { claudeImage } from './images.js';
-import { squeezeWhitespace, textStats } from './text.js';
+import { squeezeWhitespace, textStats, CLAUDE_PER_O200K } from './text.js';
 import { pageImageSize } from './calc.js';
 
 export const SMALL_IMAGE_EDGE = 1000;
@@ -49,14 +49,14 @@ export function tips(items, count, ref) {
       const b = count(squeezeWhitespace(it.text));
       wsSave += Math.max(0, a - b);
     }
-    if (wsSave >= 20) out.push({ code: 'whitespace', save: Math.ceil(wsSave * 1.45) });
+    if (wsSave >= 20) out.push({ code: 'whitespace', save: Math.ceil(wsSave * CLAUDE_PER_O200K) });
 
     // 4. Russian costs more tokens than English for the same meaning
     const all = texts.map((t) => t.text).join('\n');
     const st = textStats(all);
     if (st.share.cyrillic > 0.5 && st.chars > 400) {
       const tok = count(all);
-      out.push({ code: 'english', save: Math.round(tok * 1.45 * 0.3) });
+      out.push({ code: 'english', save: Math.round(tok * CLAUDE_PER_O200K * 0.3) });
     }
   }
 

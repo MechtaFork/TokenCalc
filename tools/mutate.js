@@ -17,7 +17,7 @@ const MUTANTS = [
   ['patch-snap', core('images.js'), 'Math.min(Math.floor(pw) / pw, Math.floor(ph) / ph)', '1'],
   ['tile-short-side', core('images.js'), 'if (short > 768)', 'if (short > 1024)'],
   ['gemini-small', core('images.js'), 'if (w <= 384 && h <= 384)', 'if (w <= 384 || h <= 384)'],
-  ['claude-factor', core('text.js'), 'export const CLAUDE_PER_O200K = 1.45;', 'export const CLAUDE_PER_O200K = 1.3;'],
+  ['claude-factor', core('text.js'), 'export const CLAUDE_PER_O200K = 1.44;', 'export const CLAUDE_PER_O200K = 1.3;'],
   ['old-claude-factor', core('text.js'), 'CLAUDE_PER_O200K / 1.2', 'CLAUDE_PER_O200K * 1.2'],
   ['rough-cyrillic', core('text.js'), 't += 1 / 3; // Cyrillic', 't += 1 / 5; // Cyrillic'],
   ['squeeze-indent', core('text.js'), ".replace(/(\\S)[ \\t]{2,}(?=\\S)/g, '$1 ')", ".replace(/[ \\t]{2,}/g, ' ')"],

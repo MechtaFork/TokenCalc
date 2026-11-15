@@ -45,8 +45,8 @@ test('loads without errors and counts typed text; GPT is exact, Claude is the me
   });
   expect(num(gpt)).toBe(2);
   await page.selectOption('#model', 'claude-opus-5-5');
-  expect(num(await page.textContent('#m-tokens'))).toBe(Math.ceil(2 * 1.45));
-  await expect(page.locator('#m-badge')).toContainText('±5');
+  expect(num(await page.textContent('#m-tokens'))).toBe(Math.ceil(2 * 1.44));
+  await expect(page.locator('#m-badge')).toContainText('±6');
   expect(errors).toEqual([]);
 });
 

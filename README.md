@@ -39,14 +39,15 @@ unless you press a button for it.
 
 | Family | Text | Pictures | PDF |
 | --- | --- | --- | --- |
-| Claude 4.7+ (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) | o200k × 1.45 (±5 %), exact with an API key | ⌈w/28⌉×⌈h/28⌉ after the resize to 2576 px / 4784 tokens | text + every page as a picture |
-| Claude 4.6 and older | o200k × 1.21 (±15 %) | the same, 1568 px / 1568 tokens | the same |
+| Claude 4.7+ (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) | o200k × 1.44 (±6 %), exact with an API key | ⌈w/28⌉×⌈h/28⌉ after the resize to 2576 px / 4784 tokens | text + every page as a picture |
+| Claude 4.6 and older | o200k × 1.20 (±15 %) | the same, 1568 px / 1568 tokens | the same |
 | OpenAI | o200k_base, exact | 32 px patches × 1.2 (budget per model) or 512 px tiles | text + pages |
 | Gemini 4 / 3 | ≈ o200k (±15 %), exact with an API key | 1120 per picture | 560 per page |
 | Llama 3, Qwen3, DeepSeek V3.1 | their tokenizer.json, exact (downloaded on request) | - | text only |
 
-Claude does not publish its tokenizer. The factor 1.45 was measured on Claude Opus 5.5: Russian prose,
-English markdown and JavaScript gave 1.40, 1.48 and 1.45 Claude tokens per o200k token
+Claude does not publish its tokenizer. The factor 1.44 was measured on Claude Opus 5.5 with 13 samples
+(Russian and English prose, markdown, Python, JavaScript, C#, JSON, CSV, YAML, HTML, git log): 1.36-1.51
+Claude tokens per o200k token, 1.44 all together; code with Russian comments went up to 1.71
 ([docs/calibration.md](docs/calibration.md)). The picture rules are the published ones: the test suite
 checks every example of the Anthropic and OpenAI docs.
 
