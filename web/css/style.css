@@ -118,10 +118,23 @@ textarea:focus, select:focus, input:focus { outline: 2px solid var(--accent); ou
 .tk.c4 { background: rgb(160 110 240 / 0.32); }
 .tk.more { color: var(--text-dim); }
 
+/* Lists: our own arrow with air on both sides (the native one sat 2-3 px from the text and the edge,
+   Alexey 15.11). The wrapper draws the chevron, the select keeps room for it. */
 select {
-  padding: 7px 10px; border-radius: 10px; border: 1px solid var(--glass-border);
-  background: var(--app-base); min-height: 36px; max-width: 100%;
+  -webkit-appearance: none; appearance: none;
+  padding: 7px 40px 7px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
+  background: var(--app-base); min-height: 36px; max-width: 100%; width: 100%; cursor: pointer;
 }
+.select-wrap { position: relative; display: inline-flex; min-width: 0; }
+.select-wrap::after {
+  content: ""; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; pointer-events: none;
+  border-right: 2px solid var(--text-dim); border-bottom: 2px solid var(--text-dim);
+  transform: translateY(-70%) rotate(45deg);
+}
+/* Number fields: no native spinner (it touched the number and the edge); type, or arrow keys. */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---- result ---- */
 .hero { text-align: center; padding: 14px 10px 18px; border-radius: 16px; background: rgb(var(--accent-rgb) / 0.14); border: 1px solid rgb(var(--accent-rgb) / 0.35); }
@@ -130,7 +143,7 @@ select {
 .card { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
 .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .card-head label { color: var(--text-dim); font-size: 13.5px; }
-.card-head select { flex: 1; min-width: 160px; }
+.card-head .select-wrap { flex: 1; min-width: 160px; }
 .big-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .big { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--glass-border); white-space: nowrap; }
@@ -196,7 +209,7 @@ td.num .mini-bar { width: 90px; margin-left: auto; }
 .prices { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; padding-right: 4px; }
 .price-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; gap: 6px; align-items: center; font-size: 13px; }
 .price-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.prices input { width: 100%; padding: 5px 8px; min-height: 32px; text-align: right; }
+.prices input { width: 100%; padding: 5px 12px; min-height: 32px; text-align: right; }
 .history { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
 .hist-btn {
   width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; cursor: pointer;

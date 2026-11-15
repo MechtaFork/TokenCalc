@@ -332,6 +332,30 @@ for (const [w, h] of [[360, 740], [768, 1024], [1920, 1080]]) {
   });
 }
 
+test('arrows have air: list chevrons 10+ px from the edge and the text, number fields without spinners', async ({ page }) => {
+  await open(page);
+  await page.click('#hl-box summary');
+  for (const id of ['#model', '#hl-model']) {
+    const m = await page.evaluate((sel) => {
+      const s = document.querySelector(sel);
+      const wrap = s.parentElement;
+      const after = getComputedStyle(wrap, '::after');
+      const r = s.getBoundingClientRect();
+      const w = wrap.getBoundingClientRect();
+      const right = parseFloat(after.right);
+      const arrowLeft = w.right - right - parseFloat(after.width) * 1.42; // rotated 45 degrees
+      return { appearance: getComputedStyle(s).appearance, padRight: parseFloat(getComputedStyle(s).paddingRight), right, textEnd: r.right - parseFloat(getComputedStyle(s).paddingRight), arrowLeft, wrapClass: wrap.className };
+    }, id);
+    expect(m.wrapClass).toBe('select-wrap');
+    expect(m.appearance).toBe('none');
+    expect(m.right).toBeGreaterThanOrEqual(10);
+    expect(m.arrowLeft - m.textEnd).toBeGreaterThanOrEqual(8);
+  }
+  const spin = await page.locator('input[type="number"]').evaluateAll((els) => els.map((e) => getComputedStyle(e).appearance));
+  expect(spin.length).toBeGreaterThan(10);
+  for (const a of spin) expect(a).toBe('textfield');
+});
+
 test('20 rounds of adding and clearing inputs do not grow the page memory', async ({ page }) => {
   await open(page);
   const heap = () => page.evaluate(() => (performance.memory ? performance.memory.usedJSHeapSize : 0));
