@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Token Calculator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 10%, #5b3a9e 0%, transparent 45%),
+    radial-gradient(circle at 80% 80%, #1e5fbb 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, #2d1b4e 0%, transparent 70%),
+    linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 100%);
+  background-attachment: fixed;
+  color: #f0f0f5;
+  padding: 24px;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 25%, rgba(255,100,200,0.15), transparent 30%),
+    radial-gradient(circle at 85% 75%, rgba(100,200,255,0.15), transparent 30%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  text-align: center;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff, #b8a4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.panel { padding: 22px; }
+
+.section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.model-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.model-btn {
+  padding: 8px 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: rgba(255,255,255,0.7);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.model-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+.model-btn.active {
+  background: rgba(139, 92, 246, 0.3);
+  border-color: rgba(139, 92, 246, 0.6);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+}
+
+textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 14px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  color: #fff;
+  font-family: 'SF Mono', Menlo, Monaco, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: all 0.2s;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: rgba(139, 92, 246, 0.5);
+  background: rgba(0,0,0,0.3);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.file-btn, .action-btn {
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.file-btn:hover, .action-btn:hover {
+  background: rgba(255,255,255,0.15);
+  transform: translateY(-1px);
+}
+
+.action-btn.clear {
+  background: rgba(220, 50, 80, 0.15);
+  border-color: rgba(220, 50, 80, 0.3);
+}
+
+.file-list {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.file-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.file-tokens {
+  color: #b8a4ff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.remove-file {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.4);
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.remove-file:hover { color: #ff6b6b; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  padding: 14px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.token-display {
+  padding: 22px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+  border-radius: 18px;
+  text-align: center;
+  margin-bottom: 18px;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.token-display .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 8px;
+}
+
+.token-display .value {
+  font-size: 42px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #fff, #c8b4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.context-bar {
+  margin-top: 12px;
+  height: 6px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.context-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6ee7b7, #fbbf24 70%, #ef4444 95%);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.context-label {
+  margin-top: 6px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+}
+
+.breakdown {
+  margin-bottom: 18px;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 13px;
+}
+
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-row .key { color: rgba(255,255,255,0.6); }
+.breakdown-row .val {
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  font-weight: 500;
+}
+
+.cost-section {
+  padding: 16px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.cost-row.total {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cost-input {
+  width: 70px;
+  padding: 4px 8px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  font-family: inherit;
+  text-align: right;
+}
+
+.cost-value {
+  color: #6ee7b7;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.output-tokens {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.output-tokens label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  flex-shrink: 0;
+}
+
+.output-tokens input[type="range"] {
+  flex: 1;
+  accent-color: #8b5cf6;
+}
+
+.output-tokens .val {
+  font-size: 12px;
+  color: #b8a4ff;
+  font-variant-numeric: tabular-nums;
+  min-width: 50px;
+  text-align: right;
+}
+
+.hint {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.dropzone {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px dashed rgba(255,255,255,0.2);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  transition: all 0.2s;
+}
+
+.dropzone.drag-over {
+  border-color: rgba(139, 92, 246, 0.6);
+  background: rgba(139, 92, 246, 0.1);
+  color: #fff;
+}
+
+input[type="file"] { display: none; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(139, 92, 246, 0.2);
+  border-radius: 6px;
+  font-size: 10px;
+  color: #c8b4ff;
+  margin-right: 4px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Claude Token Calculator</h1>
+
+  <div class="grid">
+    <div class="glass panel">
+      <div class="section-title">Модель</div>
+      <div class="model-selector" id="modelSelector"></div>
+
+      <div class="section-title">Текст / Промпт</div>
+      <textarea id="textInput" placeholder="Вставь текст, промпт, код или MCP-блок..."></textarea>
+
+      <div class="input-group">
+        <label class="file-btn" for="fileInput">📎 Файлы (txt, md, pdf, docx, code)</label>
+        <input type="file" id="fileInput" multiple accept=".txt,.md,.pdf,.docx,.json,.py,.js,.ts,.html,.css,.csv,.xml,.yml,.yaml">
+
+        <label class="file-btn" for="imageInput">🖼️ Изображения</label>
+        <input type="file" id="imageInput" multiple accept="image/*">
+
+        <button class="action-btn" id="addMcpBtn">⚙️ MCP-блок</button>
+        <button class="action-btn clear" id="clearBtn">Очистить</button>
+      </div>
+
+      <div class="dropzone" id="dropzone">Перетащи файлы сюда</div>
+
+      <div class="file-list" id="fileList"></div>
+    </div>
+
+    <div class="glass panel">
+      <div class="token-display">
+        <div class="label">Всего токенов</div>
+        <div class="value" id="totalTokens">0</div>
+        <div class="context-bar"><div class="context-fill" id="contextFill" style="width: 0%"></div></div>
+        <div class="context-label" id="contextLabel">0% от 200k контекста</div>
+      </div>
+
+      <div class="section-title">Разбивка</div>
+      <div class="breakdown" id="breakdown">
+        <div class="breakdown-row"><span class="key">Текст</span><span class="val" id="textTokens">0</span></div>
+        <div class="breakdown-row"><span class="key">Файлы</span><span class="val" id="fileTokens">0</span></div>
+        <div class="breakdown-row"><span class="key">Изображения</span><span class="val" id="imageTokens">0</span></div>
+        <div class="breakdown-row"><span class="key">MCP-блоки</span><span class="val" id="mcpTokens">0</span></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">Символы</div><div class="stat-value" id="charCount">0</div></div>
+        <div class="stat"><div class="stat-label">Слова</div><div class="stat-value" id="wordCount">0</div></div>
+      </div>
+
+      <div class="section-title">Стоимость API</div>
+
+      <div class="output-tokens">
+        <label>Выход:</label>
+        <input type="range" id="outputRange" min="0" max="8192" value="1024" step="64">
+        <span class="val" id="outputVal">1024</span>
+      </div>
+
+      <div class="cost-section">
+        <div class="cost-row">
+          <span>Input $/1M:</span>
+          <input type="number" class="cost-input" id="inputPrice" step="0.01">
+        </div>
+        <div class="cost-row">
+          <span>Output $/1M:</span>
+          <input type="number" class="cost-input" id="outputPrice" step="0.01">
+        </div>
+        <div class="cost-row">
+          <span>Input cost:</span>
+          <span class="cost-value" id="inputCost">$0.0000</span>
+        </div>
+        <div class="cost-row">
+          <span>Output cost:</span>
+          <span class="cost-value" id="outputCost">$0.0000</span>
+        </div>
+        <div class="cost-row total">
+          <span>Total:</span>
+          <span class="cost-value" id="totalCost">$0.0000</span>
+        </div>
+      </div>
+
+      <div class="hint">
+        Эвристическая оценка. Точное число даёт <code>messages.count_tokens</code> в Anthropic API.
+        Цены редактируемые - поправь, если изменились.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const MODELS = {
+  'opus-4': { name: 'Claude Opus 4', ctx: 200000, in: 15.00, out: 75.00 },
+  'sonnet-4': { name: 'Claude Sonnet 4', ctx: 200000, in: 3.00, out: 15.00 },
+  'haiku-4-5': { name: 'Claude Haiku 4.5', ctx: 200000, in: 1.00, out: 5.00 },
+  'sonnet-3-7': { name: 'Sonnet 3.7', ctx: 200000, in: 3.00, out: 15.00 },
+  'haiku-3-5': { name: 'Haiku 3.5', ctx: 200000, in: 0.80, out: 4.00 },
+};
+
+let currentModel = 'sonnet-4';
+let files = [];
+let images = [];
+let mcpTokens = 0;
+
+const $ = id => document.getElementById(id);
+
+function countTokens(text) {
+  if (!text) return 0;
+  let total = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0);
+    if (code < 128) {
+      total += 1 / 3.8;
+    } else if (code >= 0x0400 && code <= 0x04FF) {
+      total += 1 / 1.8;
+    } else if (code >= 0x4E00 && code <= 0x9FFF) {
+      total += 1 / 1.2;
+    } else {
+      total += 1 / 2.5;
+    }
+  }
+  return Math.ceil(total);
+}
+
+function imageTokens(w, h) {
+  return Math.ceil((w * h) / 750);
+}
+
+function renderModels() {
+  const sel = $('modelSelector');
+  sel.innerHTML = '';
+  for (const [key, m] of Object.entries(MODELS)) {
+    const btn = document.createElement('button');
+    btn.className = 'model-btn' + (key === currentModel ? ' active' : '');
+    btn.textContent = m.name;
+    btn.onclick = () => {
+      currentModel = key;
+      $('inputPrice').value = m.in;
+      $('outputPrice').value = m.out;
+      renderModels();
+      update();
+    };
+    sel.appendChild(btn);
+  }
+}
+
+function renderFiles() {
+  const list = $('fileList');
+  list.innerHTML = '';
+  const all = [
+    ...files.map(f => ({ ...f, kind: 'file' })),
+    ...images.map(f => ({ ...f, kind: 'image' })),
+  ];
+  for (const f of all) {
+    const div = document.createElement('div');
+    div.className = 'file-item';
+    div.innerHTML = `
+      <div class="file-info">
+        <span class="tag">${f.kind === 'image' ? 'IMG' : (f.type || 'FILE')}</span>
+        <span class="file-name">${f.name}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="file-tokens">${f.tokens.toLocaleString('ru-RU')} tok</span>
+        <button class="remove-file" data-kind="${f.kind}" data-id="${f.id}">✕</button>
+      </div>
+    `;
+    list.appendChild(div);
+  }
+  list.querySelectorAll('.remove-file').forEach(btn => {
+    btn.onclick = () => {
+      const kind = btn.dataset.kind;
+      const id = btn.dataset.id;
+      if (kind === 'image') images = images.filter(x => x.id !== id);
+      else files = files.filter(x => x.id !== id);
+      renderFiles();
+      update();
+    };
+  });
+}
+
+function update() {
+  const text = $('textInput').value;
+  const tTok = countTokens(text);
+  const fTok = files.reduce((s, f) => s + f.tokens, 0);
+  const iTok = images.reduce((s, f) => s + f.tokens, 0);
+  const total = tTok + fTok + iTok + mcpTokens;
+
+  $('textTokens').textContent = tTok.toLocaleString('ru-RU');
+  $('fileTokens').textContent = fTok.toLocaleString('ru-RU');
+  $('imageTokens').textContent = iTok.toLocaleString('ru-RU');
+  $('mcpTokens').textContent = mcpTokens.toLocaleString('ru-RU');
+  $('totalTokens').textContent = total.toLocaleString('ru-RU');
+
+  $('charCount').textContent = text.length.toLocaleString('ru-RU');
+  $('wordCount').textContent = (text.trim() ? text.trim().split(/\s+/).length : 0).toLocaleString('ru-RU');
+
+  const ctx = MODELS[currentModel].ctx;
+  const pct = Math.min(100, (total / ctx) * 100);
+  $('contextFill').style.width = pct + '%';
+  $('contextLabel').textContent = `${pct.toFixed(1)}% от ${(ctx/1000)}k контекста`;
+
+  const inPrice = parseFloat($('inputPrice').value) || 0;
+  const outPrice = parseFloat($('outputPrice').value) || 0;
+  const outTok = parseInt($('outputRange').value);
+  const inCost = (total / 1e6) * inPrice;
+  const outCost = (outTok / 1e6) * outPrice;
+
+  $('outputVal').textContent = outTok.toLocaleString('ru-RU');
+  $('inputCost').textContent = '$' + inCost.toFixed(4);
+  $('outputCost').textContent = '$' + outCost.toFixed(4);
+  $('totalCost').textContent = '$' + (inCost + outCost).toFixed(4);
+}
+
+async function readTextFile(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsText(file);
+  });
+}
+
+async function readPdf(file) {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(it => it.str).join(' ') + '\n';
+  }
+  return text;
+}
+
+async function readDocx(file) {
+  const buf = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer: buf });
+  return result.value;
+}
+
+async function readImage(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res({ w: img.naturalWidth, h: img.naturalHeight });
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function handleFiles(fileList) {
+  for (const file of fileList) {
+    const id = crypto.randomUUID();
+    const ext = file.name.split('.').pop().toLowerCase();
+    try {
+      if (file.type.startsWith('image/')) {
+        const { w, h } = await readImage(file);
+        images.push({ id, name: file.name, type: ext, tokens: imageTokens(w, h) });
+      } else if (ext === 'pdf') {
+        const text = await readPdf(file);
+        files.push({ id, name: file.name, type: 'pdf', tokens: countTokens(text) });
+      } else if (ext === 'docx') {
+        const text = await readDocx(file);
+        files.push({ id, name: file.name, type: 'docx', tokens: countTokens(text) });
+      } else {
+        const text = await readTextFile(file);
+        files.push({ id, name: file.name, type: ext, tokens: countTokens(text) });
+      }
+    } catch (e) {
+      files.push({ id, name: file.name + ' (ошибка чтения)', type: ext, tokens: 0 });
+    }
+    renderFiles();
+    update();
+  }
+}
+
+$('fileInput').addEventListener('change', e => handleFiles(e.target.files));
+$('imageInput').addEventListener('change', e => handleFiles(e.target.files));
+
+$('textInput').addEventListener('input', update);
+$('outputRange').addEventListener('input', update);
+$('inputPrice').addEventListener('input', update);
+$('outputPrice').addEventListener('input', update);
+
+$('clearBtn').addEventListener('click', () => {
+  $('textInput').value = '';
+  files = [];
+  images = [];
+  mcpTokens = 0;
+  renderFiles();
+  update();
+});
+
+$('addMcpBtn').addEventListener('click', () => {
+  const sample = `<mcp_tool name="search_drive">
+  <params>{"query": "квартальный отчёт"}</params>
+  <result>Найдено 3 документа: Q1-2025.docx, Q2-2025.docx, Q3-2025.docx. Последнее изменение - вчера.</result>
+</mcp_tool>`;
+  $('textInput').value += ($('textInput').value ? '\n\n' : '') + sample;
+  mcpTokens += countTokens(sample) + 12;
+  update();
+});
+
+const dz = $('dropzone');
+['dragover', 'dragenter'].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault();
+  dz.classList.add('drag-over');
+}));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault();
+  dz.classList.remove('drag-over');
+}));
+dz.addEventListener('drop', e => {
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+$('inputPrice').value = MODELS[currentModel].in;
+$('outputPrice').value = MODELS[currentModel].out;
+renderModels();
+renderFiles();
+update();
+</script>
+</body>
+</html>
