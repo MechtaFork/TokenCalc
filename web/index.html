@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenCalc</title>
+<meta name="description" content="Token calculator: text, code, images, PDF, documents and folders in Claude, GPT, Gemini and open models - tokens, price, context window.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // theme before the first paint (no flash of the default theme)
+  try { var t = localStorage.getItem('tokencalc-theme'); if (t && t !== 'glass') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img src="assets/icon.svg" alt="" class="logo" width="34" height="34">
+      <div>
+        <h1>TokenCalc</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-lang" class="chip" type="button" data-i18n-title="langTitle">EN</button>
+      <div class="menu-wrap">
+        <button id="btn-theme" class="chip" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="theme"></button>
+        <div id="theme-menu" class="menu glass" role="menu" hidden></div>
+      </div>
+      <button id="btn-help" class="chip" type="button" data-i18n="help"></button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel glass" aria-labelledby="h-input">
+      <h2 id="h-input" data-i18n="inputTitle"></h2>
+      <textarea id="text" spellcheck="false" data-i18n-placeholder="textPlaceholder" aria-describedby="text-hint"></textarea>
+      <p id="text-hint" class="hint" data-i18n="textHint"></p>
+      <div class="row-buttons">
+        <label class="btn" for="pick-files"><span data-i18n="addFiles"></span></label>
+        <input type="file" id="pick-files" multiple hidden>
+        <label class="btn" for="pick-images"><span data-i18n="addImages"></span></label>
+        <input type="file" id="pick-images" accept="image/*" multiple hidden>
+        <label class="btn" for="pick-folder"><span data-i18n="addFolder"></span></label>
+        <input type="file" id="pick-folder" webkitdirectory multiple hidden>
+        <button id="btn-clear" class="btn danger" type="button" data-i18n="clear"></button>
+      </div>
+      <div id="drop" class="drop" data-i18n="drop"></div>
+      <div id="busy" class="busy" hidden></div>
+      <ul id="items" class="items" aria-live="polite"></ul>
+      <div id="folder" class="folder" hidden></div>
+
+      <details id="hl-box" class="box">
+        <summary data-i18n="highlightTitle"></summary>
+        <div class="hl-head">
+          <label for="hl-model" data-i18n="highlightModel"></label>
+          <select id="hl-model"></select>
+        </div>
+        <div id="hl" class="hl" aria-live="off"></div>
+        <p id="hl-note" class="hint"></p>
+      </details>
+    </section>
+
+    <section class="panel glass" aria-labelledby="h-result">
+      <h2 id="h-result" class="sr-only" data-i18n="resultTitle"></h2>
+      <div class="hero">
+        <div class="hero-label" data-i18n="general"></div>
+        <div id="general" class="hero-value">0</div>
+        <div id="general-note" class="hint"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <label for="model" data-i18n="model"></label>
+          <select id="model"></select>
+        </div>
+        <div class="big-row">
+          <span id="m-tokens" class="big">0</span>
+          <span id="m-badge" class="badge"></span>
+        </div>
+        <div id="m-parts" class="parts"></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="m-bar"><div id="m-fill" class="fill"></div></div>
+        <div id="m-window" class="hint"></div>
+        <div class="out">
+          <label for="out" data-i18n="outputTokens"></label>
+          <input id="out" type="range" min="0" max="64000" step="250" value="1000">
+          <output id="out-val" for="out">1000</output>
+        </div>
+        <label class="check"><input type="checkbox" id="cached"> <span data-i18n="cached"></span></label>
+        <div class="cost">
+          <div><span data-i18n="costIn"></span><b id="c-in">-</b></div>
+          <div><span data-i18n="costOut"></span><b id="c-out">-</b></div>
+          <div class="total"><span data-i18n="costTotal"></span><b id="c-total">-</b></div>
+        </div>
+        <p id="m-note" class="hint"></p>
+      </div>
+
+      <details class="box" open>
+        <summary data-i18n="statsTitle"></summary>
+        <div id="stats" class="stats"></div>
+      </details>
+      <details class="box" open>
+        <summary data-i18n="tipsTitle"></summary>
+        <ul id="tips" class="tips"></ul>
+      </details>
+      <details class="box">
+        <summary data-i18n="subTitle"></summary>
+        <div id="sub" class="sub"></div>
+      </details>
+    </section>
+  </main>
+
+  <section class="panel glass wide" aria-labelledby="h-compare">
+    <div class="compare-head">
+      <h2 id="h-compare" data-i18n="compareTitle"></h2>
+      <div id="families" class="families" role="group"></div>
+    </div>
+    <div class="table-wrap">
+      <table id="compare">
+        <thead><tr>
+          <th><button type="button" data-sort="name" data-i18n="colModel"></button></th>
+          <th class="num"><button type="button" data-sort="tokens" data-i18n="colTokens"></button></th>
+          <th class="num"><button type="button" data-sort="cost" data-i18n="colCost"></button></th>
+          <th class="num"><button type="button" data-sort="context" data-i18n="colWindow"></button></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint" id="prices-date"></p>
+  </section>
+
+  <div class="grid lower">
+    <section class="panel glass" aria-labelledby="h-exact">
+      <h2 id="h-exact" data-i18n="exactTitle"></h2>
+      <p class="hint" data-i18n="exactHint"></p>
+      <div class="keyrow">
+        <label for="key-anthropic">Anthropic</label>
+        <input id="key-anthropic" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+      </div>
+      <div class="keyrow">
+        <label for="key-gemini">Gemini</label>
+        <input id="key-gemini" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+      </div>
+      <label class="check"><input type="checkbox" id="remember-keys"> <span data-i18n="rememberKeys"></span></label>
+      <div class="row-buttons">
+        <button id="btn-exact" class="btn accent" type="button" data-i18n="countExact"></button>
+        <button id="btn-hf" class="btn" type="button" data-i18n="loadOpen"></button>
+      </div>
+      <p id="exact-status" class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="panel glass" aria-labelledby="h-prices">
+      <h2 id="h-prices" data-i18n="pricesTitle"></h2>
+      <p class="hint" data-i18n="pricesHint"></p>
+      <div id="prices" class="prices"></div>
+      <button id="btn-prices-reset" class="btn" type="button" data-i18n="pricesReset"></button>
+    </section>
+
+    <section class="panel glass" aria-labelledby="h-history">
+      <h2 id="h-history" data-i18n="historyTitle"></h2>
+      <ul id="history" class="history"></ul>
+      <button id="btn-history-clear" class="btn" type="button" data-i18n="historyClear"></button>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span data-i18n="footer"></span>
+    <a href="https://github.com/ALEXalesha/TokenCalc" rel="noopener">GitHub</a>
+  </footer>
+</div>
+
+<dialog id="help" class="glass help">
+  <div class="help-head">
+    <h2 data-i18n="helpTitle"></h2>
+    <button id="help-close" class="chip" type="button" data-i18n="close"></button>
+  </div>
+  <div id="help-body" class="help-body"></div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
