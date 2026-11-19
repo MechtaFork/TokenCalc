@@ -323,6 +323,14 @@ for (const [w, h] of [[360, 740], [768, 1024], [1920, 1080]]) {
       const inter = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       expect(inter).toBe(0);
     }
+    // the model table fits its panel: no column hidden behind a sideways scroll (19.11: at 360 «Window» was cut off)
+    const cut = await page.evaluate(() => { const t = document.querySelector('.table-wrap'); return t.scrollWidth - t.clientWidth; });
+    expect(cut).toBeLessThanOrEqual(0);
+    // the answer slider and its number share one row, the number at the right end (19.11: at 360 it fell under the slider)
+    const sl = await page.locator('#out').boundingBox();
+    const ov = await page.locator('#out-val').boundingBox();
+    expect(Math.abs((sl.y + sl.height / 2) - (ov.y + ov.height / 2))).toBeLessThan(6);
+    expect(ov.x).toBeGreaterThan(sl.x + sl.width);
     // the header buttons stay inside the window
     for (const id of ['#btn-lang', '#btn-theme', '#btn-help']) {
       const r = await page.locator(id).boundingBox();

@@ -238,7 +238,12 @@ td.num .mini-bar { width: 90px; margin-left: auto; }
   .panel { padding: 14px; }
   .hero-value { font-size: 36px; }
   .stats { grid-template-columns: minmax(0, 1fr); }
-  td.num .mini-bar { width: 56px; }
+  td.num .mini-bar { width: 44px; }
+  /* 19.11: на 360 таблица была шире панели на 24 px - «Окно» уезжало за край. Метка - своей строкой под именем */
+  td .badge.mini { display: block; width: fit-content; margin: 3px 0 0; }
+  /* ползунок ответа и число - одной строкой под подписью (на 360 число падало под ползунок слева) */
+  .out label { flex-basis: 100%; }
+  .out input { min-width: 0; }
   th button, td { padding-left: 3px; padding-right: 3px; }
   table { font-size: 13px; }
   .item-info { display: none; }
