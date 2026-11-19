@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-[![Status](https://img.shields.io/badge/status-0.1.0_not_released-orange)](CHANGELOG.md) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript) [![Website](https://img.shields.io/badge/Website-open-0A84FF?logo=googlechrome&logoColor=white)](https://alexalesha.github.io/TokenCalc/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Status](https://img.shields.io/badge/status-0.1.0-brightgreen)](CHANGELOG.md) [![Release](https://img.shields.io/github/v/release/ALEXalesha/TokenCalc)](https://github.com/ALEXalesha/TokenCalc/releases) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript) [![Website](https://img.shields.io/badge/Website-open-0A84FF?logo=googlechrome&logoColor=white)](https://alexalesha.github.io/TokenCalc/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
 
 Code, tests and docs are written by Claude (Anthropic) in Claude Code. Ideas, testing and decisions - Alexey.
 
@@ -11,7 +11,7 @@ folder - and see how many tokens it takes in Claude, GPT, Gemini and open models
 DeepSeek), what the request costs and how much of the context window it fills. Nothing leaves the page
 unless you press a button for it.
 
-**Not released yet** - version 0.1.0 is waiting for Alexey's check.
+**Version 0.1.0** - the site, and a Windows program (Portable and Setup) in [Releases](https://github.com/ALEXalesha/TokenCalc/releases).
 
 ![Main screen](docs/screens/main-en.png)
 
