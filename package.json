@@ -7,6 +7,7 @@
   "license": "MIT",
   "private": true,
   "type": "module",
+  "main": "electron/main.cjs",
   "homepage": "https://github.com/ALEXalesha/TokenCalc",
   "scripts": {
     "test": "vitest run",
@@ -15,17 +16,75 @@
     "vendor": "node tools/vendor.js",
     "mutate": "node tools/mutate.js",
     "serve": "node tools/serve.js",
-    "screens": "node tools/screens.cjs"
+    "screens": "node tools/screens.cjs",
+    "test:app": "playwright test --config=playwright.app.config.cjs --workers=1",
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis --x64",
+    "icon": "node tools/make-icon.cjs"
   },
   "devDependencies": {
     "@huggingface/tokenizers": "^0.2.0",
     "@playwright/test": "^1.62.1",
     "@vitest/coverage-v8": "^3.2.7",
+    "electron": "43.0.0",
+    "electron-builder": "26.15.3",
     "esbuild": "^0.28.2",
     "fast-check": "^4.10.2",
     "gpt-tokenizer": "^4.1.2",
     "mammoth": "^1.13.0",
     "pdfjs-dist": "^5.4.394",
     "vitest": "^3.2.7"
+  },
+  "build": {
+    "appId": "com.alexalesha.tokencalc",
+    "productName": "TokenCalc",
+    "copyright": "Copyright (c) 2026 ALEXalesha",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "web/**",
+      "assets/icon.ico",
+      "assets/icon.png",
+      "LICENSE",
+      "package.json",
+      "!**/*.map"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "ru"
+    ],
+    "compression": "maximum",
+    "publish": null,
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "TokenCalc-${version}-Portable.${ext}"
+    },
+    "nsis": {
+      "artifactName": "TokenCalc-${version}-Setup.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TokenCalc"
+    }
   }
 }
