@@ -1,5 +1,5 @@
 // Laws of the Electron app: the window is invisible in tests (TC_TEST=1), without focus and off screen.
-// Run: npm run test:app
+// Run: npm run test:app (собранная: TC_EXE=dist/win-unpacked/TokenCalc.exe npm run test:app)
 const { test, expect, _electron: electron } = require('@playwright/test');
 const fs = require('fs');
 const os = require('os');
@@ -10,9 +10,11 @@ const FIX = path.join(__dirname, '..', 'web', 'fixtures');
 const num = (s) => Number(String(s).replace(/[^\d]/g, ''));
 
 async function launch(dataDir) {
+  // TC_EXE=dist/win-unpacked/TokenCalc.exe - те же законы на собранной программе
+  const exe = process.env.TC_EXE;
   const app = await electron.launch({
-    executablePath: require('electron'),
-    args: [ROOT, '--user-data-dir=' + dataDir],
+    executablePath: exe || require('electron'),
+    args: [...(exe ? [] : [ROOT]), '--user-data-dir=' + dataDir],
     env: { ...process.env, TC_TEST: '1' },
   });
   const win = await app.firstWindow();
