@@ -1,0 +1,33 @@
+# Checks on GitHub: the core laws with branch coverage (thresholds in vitest.config.js),
+# vendor files against the packages, the page in headless Chromium.
+# The mutants (npm run mutate) stay local: 30 full test runs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Laws
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Vendor files match the packages
+        run: node tools/vendor.js --check
+      - name: Core laws (vitest, coverage by branches >= 90 %)
+        run: npx vitest run --coverage
+      - name: Page in headless Chromium (Playwright, one worker)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --config=playwright.config.cjs --workers=1
