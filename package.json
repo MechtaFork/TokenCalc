@@ -3,12 +3,12 @@
   "productName": "TokenCalc",
   "version": "0.1.0",
   "description": "Token calculator: paste text, code, images, PDFs, documents or a whole folder and see how many tokens it takes in Claude, GPT, Gemini and open models, what it costs and how much of the context window it fills",
-  "author": "ALEXalesha",
+  "author": "MechtaFork",
   "license": "MIT",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
-  "homepage": "https://github.com/ALEXalesha/TokenCalc",
+  "homepage": "https://github.com/MechtaFork/TokenCalc",
   "scripts": {
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
@@ -38,7 +38,7 @@
   "build": {
     "appId": "com.alexalesha.tokencalc",
     "productName": "TokenCalc",
-    "copyright": "Copyright (c) 2026 ALEXalesha",
+    "copyright": "Copyright (c) 2026 MechtaFork",
     "directories": {
       "output": "dist"
     },

@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский**
 
-[![Status](https://img.shields.io/badge/status-0.1.0-brightgreen)](CHANGELOG.md) [![Release](https://img.shields.io/github/v/release/ALEXalesha/TokenCalc)](https://github.com/ALEXalesha/TokenCalc/releases) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript) [![Website](https://img.shields.io/badge/Website-open-0A84FF?logo=googlechrome&logoColor=white)](https://alexalesha.github.io/TokenCalc/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Status](https://img.shields.io/badge/status-0.1.0-brightgreen)](CHANGELOG.md) [![Release](https://img.shields.io/github/v/release/MechtaFork/TokenCalc)](https://github.com/MechtaFork/TokenCalc/releases) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript) [![Website](https://img.shields.io/badge/Website-open-0A84FF?logo=googlechrome&logoColor=white)](https://mechtafork.github.io/TokenCalc/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
 
 Код, тесты и документацию написал Claude (Anthropic) в Claude Code. Идеи, проверка и решения - Алексея.
 
@@ -11,7 +11,7 @@
 DeepSeek), сколько стоит запрос и какую долю окна контекста он съест. Ничего не уходит со страницы, пока
 не нажмёшь кнопку для этого.
 
-**Версия 0.1.0** - сайт и программа для Windows (Portable и установщик) в [Releases](https://github.com/ALEXalesha/TokenCalc/releases).
+**Версия 0.1.0** - сайт и программа для Windows (Portable и установщик) в [Releases](https://github.com/MechtaFork/TokenCalc/releases).
 
 ![Главный экран](docs/screens/main-ru.png)
 
@@ -57,7 +57,7 @@ Claude не публикует свой счётчик. Множитель 1,44 
 
 ## Запуск
 
-В браузере: https://alexalesha.github.io/TokenCalc/ (когда включат Pages). У себя - страница на
+В браузере: https://mechtafork.github.io/TokenCalc/ (когда включат Pages). У себя - страница на
 ES-модулях, ей нужен маленький сервер:
 
 ```bash

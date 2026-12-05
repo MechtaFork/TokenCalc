@@ -1,4 +1,4 @@
-# TokenCalc on GitHub Pages: https://alexalesha.github.io/TokenCalc/
+# TokenCalc on GitHub Pages: https://mechtafork.github.io/TokenCalc/
 #
 # web/ is the whole site as it is: plain scripts, the tokenizers, pdf.js and mammoth lie in web/vendor, no build
 # step and no npm install. The same files run in the Electron program.
