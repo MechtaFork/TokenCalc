@@ -41,7 +41,7 @@ function createWindow() {
     minHeight: SIZE.minHeight,
     title: 'TokenCalc',
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
-    backgroundColor: '#04140f', // основа темы по умолчанию «Изумрудное стекло» - без вспышки до первой отрисовки
+    backgroundColor: '#0f1a1c', // основа темы по умолчанию «MechtaFork тёмная» (П-698) - без вспышки до первой отрисовки
     show: false,
     focusable: !TEST,
     skipTaskbar: TEST,

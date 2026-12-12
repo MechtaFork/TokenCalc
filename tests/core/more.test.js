@@ -92,14 +92,14 @@ function mem(init = {}) {
 }
 
 describe('themes and language', () => {
-  it('ten themes (П-592); old five move to the nearest new one; junk and prototype names fall back to Emerald glass', () => {
+  it('ten themes (П-592); old five move to the nearest new one; junk and prototype names fall back to MechtaFork dark (П-698)', () => {
     expect(THEME_IDS).toEqual(['emerald-glass', 'sunset', 'ocean-glass', 'cotton', 'brand-dark', 'winter-night', 'oled', 'term-amber', 'mac84', 'retro95']);
-    expect(MIGRATE).toEqual({ glass: 'emerald-glass', formal: 'brand-dark', light: 'cotton', night: 'oled', warm: 'sunset' });
+    expect(MIGRATE).toEqual({ glass: 'emerald-glass', formal: 'brand-dark', light: 'cotton', night: 'oled', warm: 'sunset', dark: 'brand-dark' });
     for (const [a, b] of Object.entries(MIGRATE)) {
       expect(normalizeTheme(a)).toBe(b);
       expect(normalizeTheme(' ' + a.toUpperCase() + ' ')).toBe(b);
     }
-    for (const junk of ['pink', '', null, undefined, '__proto__', 'toString', 'constructor', 42]) expect(normalizeTheme(junk)).toBe('emerald-glass');
+    for (const junk of ['pink', '', null, undefined, '__proto__', 'toString', 'constructor', 42]) expect(normalizeTheme(junk)).toBe('brand-dark');
     expect(normalizeTheme('oled')).toBe('oled');
     const el = fakeEl();
     const s = mem();
@@ -114,10 +114,10 @@ describe('themes and language', () => {
     applyTheme(el, 'retro95', s);
     expect(el.a['data-style']).toBe('win95');
     expect(savedTheme(mem({ [THEME_KEY]: 'night' }))).toBe('oled');
-    expect(savedTheme(null)).toBe('emerald-glass');
+    expect(savedTheme(null)).toBe('brand-dark'); // первый запуск - MechtaFork тёмная (Алексей 12.12 поздно)
     const bad = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
     expect(applyTheme(fakeEl(), 'oled', bad)).toBe('oled');
-    expect(savedTheme(bad)).toBe('emerald-glass');
+    expect(savedTheme(bad)).toBe('brand-dark');
     expect(themeLabel('sunset', 'ru').name).toBe('Закат');
     expect(themeLabel('sunset', 'en').name).toBe('Sunset');
     expect(themeLabel('junk', 'en').note.length).toBeGreaterThan(5);

@@ -129,12 +129,12 @@ test('phone 360: every label readable in all 10 themes, the empty state too', as
   }
 });
 
-test('list chevrons are our own, 20+ px from the edge and 8+ px from the text, in every theme', async ({ page }) => {
+test('list chevrons are our own, 13-15 px from the edge and 8+ px from the text, in every theme', async ({ page }) => {
   await open(page);
   await page.click('#hl-box summary');
   for (const th of THEMES) {
     await setTheme(page, th);
-    expect(await page.evaluate(`(${selectArrowAudit.toString()})({ edge: 20, air: 8 })`), th).toEqual([]);
+    expect(await page.evaluate(`(${selectArrowAudit.toString()})({ min: 13, max: 15, air: 8 })`), th).toEqual([]);
   }
 });
 

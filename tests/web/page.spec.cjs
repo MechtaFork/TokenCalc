@@ -357,7 +357,9 @@ test('arrows have air: list chevrons 10+ px from the edge and the text, number f
     }, id);
     expect(m.wrapClass).toBe('sel-wrap');
     expect(m.appearance).toBe('none');
-    expect(m.right).toBeGreaterThanOrEqual(20); // Алексей 12.12: «везде об этом прошу» - 20 px от края
+    // Алексей 12.12: 20 px «слишком далеко, надо золотую середину» (П-696) - точная мера в ui.spec (13-15 px до края уголка)
+    expect(m.right).toBeGreaterThanOrEqual(12);
+    expect(m.right).toBeLessThanOrEqual(17);
     expect(m.arrowLeft - m.textEnd).toBeGreaterThanOrEqual(8);
   }
   const spin = await page.locator('input[type="number"]').evaluateAll((els) => els.map((e) => getComputedStyle(e).appearance));

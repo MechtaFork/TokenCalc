@@ -14,8 +14,8 @@
     { id: 'mac84', name: 'Макинтош 84', en: 'Macintosh 84', note: 'Чёрно-белый Макинтош 1984 года', noteEn: 'Black and white Macintosh of 1984', style: 'mac84', fx: [], light: true, sw: ['#ffffff', '#000000', '#000000'] },
     { id: 'retro95', name: 'Ретро 95', en: 'Retro 95', note: 'Объёмные серые кнопки, как в Windows 95', noteEn: 'Bevelled grey buttons, as in Windows 95', style: 'win95', fx: [], light: true, sw: ['#c0c0c0', '#000000', '#000080'] }
   ];
-  const DEFAULT = 'emerald-glass';
-  const MIGRATE = { glass: 'emerald-glass', formal: 'brand-dark', light: 'cotton', night: 'oled', warm: 'sunset' };
+  const DEFAULT = 'brand-dark';
+  const MIGRATE = { glass: 'emerald-glass', formal: 'brand-dark', light: 'cotton', night: 'oled', warm: 'sunset', dark: 'brand-dark' };
 // themes-10:meta:end
   var s = null;
   try { s = localStorage.getItem('tokencalc-theme'); } catch (e) { s = null; }

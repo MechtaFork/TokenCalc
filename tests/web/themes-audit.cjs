@@ -153,13 +153,13 @@ function textAudit(opts) {
   return [...new Set(bad)];
 }
 
-// Закон галочки выпадающих списков (Алексей 12.12.2026: «стрелочки слишком близко, надо чуть левее, везде об этом
-// прошу»; 15.11: «одна к числу, другая к краю»): у каждого видимого <select> системной стрелки нет (appearance: none),
-// своя галочка - ::after обёртки .sel-wrap; её правый край не ближе opts.edge (20) px к правому краю списка, левый -
-// не ближе opts.air (8) px к концу самого длинного пункта. Галочка - повёрнутый на 45° квадрат: её ширина на экране -
-// диагональ квадрата. Возвращает список нарушений.
+// Закон галочки выпадающих списков (Алексей 12.12.2026: сначала «стрелочки слишком близко, надо чуть левее» - было 13-18 px,
+// потом «теперь стрелочки слишком далеко, надо золотую середину» - 20-22 px, П-696): у каждого видимого <select> системной
+// стрелки нет (appearance: none), своя галочка - ::after обёртки .sel-wrap; правый край повёрнутого уголка - в opts.min..opts.max
+// (13-15, середина 14) px от правого края списка, левый - не ближе opts.air (8) px к концу самого длинного пункта. Уголок -
+// повёрнутый на 45° квадрат: его ширина на экране - диагональ квадрата по рамке. Возвращает список нарушений.
 function selectArrowAudit(opts) {
-  const edge = (opts && opts.edge) || 20, air = (opts && opts.air) || 8;
+  const min = (opts && opts.min) || 13, max = (opts && opts.max) || 15, air = (opts && opts.air) || 8;
   const bad = [];
   const ctx = document.createElement('canvas').getContext('2d');
   for (const sel of document.querySelectorAll('select')) {
@@ -172,14 +172,17 @@ function selectArrowAudit(opts) {
     const af = wrap && wrap.classList.contains('sel-wrap') ? getComputedStyle(wrap, '::after') : null;
     if (!af || af.content === 'none') { bad.push(`${name}: нет своей галочки (.sel-wrap::after)`); continue; }
     const wr = wrap.getBoundingClientRect();
-    const box = parseFloat(af.width), diag = box * Math.SQRT2;
+    // размер уголка - по рамке (при content-box ширина без толщины линий)
+    const box = af.boxSizing === 'border-box' ? parseFloat(af.width) : parseFloat(af.width) + parseFloat(af.borderLeftWidth) + parseFloat(af.borderRightWidth);
+    const diag = box * Math.SQRT2;
     const cx = wr.right - parseFloat(af.right) - box / 2;
     const right = cx + diag / 2, left = cx - diag / 2;
     ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const textW = Math.max(0, ...[...sel.options].map((o) => ctx.measureText(o.textContent).width));
     // длинный пункт обрезается краем содержимого (max-width списка) - конец видимого текста не дальше него
     const textEnd = Math.min(r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) + textW, r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight));
-    if (r.right - right < edge - 0.01) bad.push(`${name}: галочка в ${(r.right - right).toFixed(1)} px от края (нужно >= ${edge})`);
+    const gap = r.right - right;
+    if (gap < min - 0.01 || gap > max + 0.01) bad.push(`${name}: галочка в ${gap.toFixed(1)} px от края (нужно ${min}-${max})`);
     if (left - textEnd < air - 0.01) bad.push(`${name}: галочка в ${(left - textEnd).toFixed(1)} px от текста (нужно >= ${air})`);
     if (parseFloat(af.borderRightWidth) < 1 || af.color === 'rgba(0, 0, 0, 0)') bad.push(`${name}: галочка не видна`);
   }

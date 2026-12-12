@@ -16,7 +16,9 @@ const READ = 'every label is readable', PHONE = 'phone 360', ARROW = 'list chevr
 
 // [имя, файл, было, стало, законы (подстрока -g)]
 const MUTANTS = [
-  ['галочка у края', S, 'content: ""; position: absolute; right: 22px;', 'content: ""; position: absolute; right: 14px;', ARROW],
+  // П-696: золотая середина 13-15 px - ловятся и 12 px (близко), и 17 px (далеко)
+  ['галочка у края (12 px)', S, 'content: ""; position: absolute; right: 16px;', 'content: ""; position: absolute; right: 13.9px;', ARROW],
+  ['галочка далеко (17 px)', S, 'content: ""; position: absolute; right: 16px;', 'content: ""; position: absolute; right: 18.9px;', ARROW],
   ['акцентный текст без смешения', S, '--accent-ink: color-mix(in srgb, var(--accent) 40%, var(--text));', '--accent-ink: var(--accent);', READ],
   ['системный серый плейсхолдер', S, '::placeholder { color: var(--dim-strong); opacity: 1; }', '', PHONE],
   ['снег поверх надписей', A, "themeInfo(S.theme).fx.includes('snow') ? FX_HOLES.concat(FX_SNOW_HOLES) : FX_HOLES", 'FX_HOLES', PHONE],

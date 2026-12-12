@@ -37,6 +37,7 @@ const MUTANTS = [
   ['browser-header', core('api.js'), "'anthropic-dangerous-direct-browser-access': 'true',", ''],
   ['theme-migrate', core('theme.js'), 'return has(MIGRATE, low) ? MIGRATE[low] : DEFAULT;', 'return DEFAULT;'],
   ['theme-proto', core('theme.js'), 'return has(MIGRATE, low) ? MIGRATE[low] : DEFAULT;', 'return low in MIGRATE ? MIGRATE[low] : DEFAULT;'],
+  ['theme-default-emerald', core('theme.js'), "const DEFAULT = 'brand-dark';", "const DEFAULT = 'emerald-glass';"],
   ['theme-style', core('theme.js'), "el.setAttribute('data-style', t.style);", ''],
   ['theme-light-class', core('theme.js'), "if (el.classList) el.classList.toggle('theme-light', t.light);", ''],
   ['fx-default-on', core('theme.js'), "return !storage || storage.getItem(FX_KEY) !== '0';", "return !!storage && storage.getItem(FX_KEY) === '1';"],

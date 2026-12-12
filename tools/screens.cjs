@@ -25,17 +25,17 @@ const SAMPLE_EN = 'Review this function and find the bugs.\n\nfunction total(ite
   await new Promise((r) => setTimeout(r, 700));
   const browser = await chromium.launch({ headless: true });
   const shots = [
-    { name: 'main-ru', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 1500 },
-    { name: 'main-en', lang: 'en', theme: 'emerald-glass', w: 1280, h: 1500 },
-    { name: 'empty', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 800, empty: true },
+    { name: 'main-ru', lang: 'ru', theme: 'brand-dark', w: 1280, h: 1500 },
+    { name: 'main-en', lang: 'en', theme: 'brand-dark', w: 1280, h: 1500 },
+    { name: 'empty', lang: 'ru', theme: 'brand-dark', w: 1280, h: 800, empty: true },
     ...['sunset', 'ocean-glass', 'cotton', 'brand-dark', 'winter-night', 'oled', 'term-amber', 'mac84', 'retro95']
       .map((th) => ({ name: 'theme-' + th, lang: 'ru', theme: th, w: 1280, h: 1500 })),
-    { name: 'phone', lang: 'ru', theme: 'emerald-glass', w: 360, h: 2400 },
-    { name: 'phone-empty', lang: 'ru', theme: 'emerald-glass', w: 360, h: 740, empty: true },
+    { name: 'phone', lang: 'ru', theme: 'brand-dark', w: 360, h: 2400 },
+    { name: 'phone-empty', lang: 'ru', theme: 'brand-dark', w: 360, h: 740, empty: true },
     { name: 'tablet', lang: 'en', theme: 'cotton', w: 820, h: 1200 },
-    { name: 'highlight', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 1100, highlight: true },
+    { name: 'highlight', lang: 'ru', theme: 'brand-dark', w: 1280, h: 1100, highlight: true },
     { name: 'menu', lang: 'ru', theme: 'winter-night', w: 1280, h: 800, menu: true },
-    { name: 'help', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 900, help: true },
+    { name: 'help', lang: 'ru', theme: 'brand-dark', w: 1280, h: 900, help: true },
   ];
   for (const s of shots) {
     const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 1 });

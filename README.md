@@ -37,7 +37,7 @@ unless you press a button for it.
 - **Looks like a service, not a test page** (0.2.0, not released yet): a top bar with the sections, a page title,
   the text box filling its column, an empty state with "Paste an example", prices grouped by family with
   labelled columns, keys (F1, Ctrl+O), a visible focus ring, 150 ms transitions that stop with "reduce motion".
-- **10 themes** as in Paint Pro and the calculators: Emerald glass, Sunset, Ocean, Cotton, MechtaFork dark,
+- **10 themes** as in Paint Pro and the calculators: MechtaFork dark (the default), Emerald glass, Sunset, Ocean, Cotton,
   Winter night (snow and frost), OLED black, Terminal amber (scan lines), Macintosh 84, Retro 95 - the retro
   ones with their own buttons and fonts; effects switch off, never over the text box. An old saved theme moves
   to the nearest new one.

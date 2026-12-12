@@ -184,13 +184,14 @@ textarea:focus, select:focus, input:focus { outline: 2px solid var(--accent); ou
    Alexey 15.11). The wrapper draws the chevron, the select keeps room for it. */
 select {
   -webkit-appearance: none; appearance: none;
-  padding: 7px 46px 7px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
+  padding: 7px 36px 7px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
   background: var(--app-base); min-height: 36px; max-width: 100%; width: 100%; cursor: pointer;
 }
 .sel-wrap { position: relative; display: inline-flex; min-width: 0; }
-/* Алексей 12.12: «стрелочки слишком близко, надо чуть левее, везде об этом прошу» - галочка в 22 px от края */
+/* Алексей 12.12: «стрелочки слишком близко, надо чуть левее» (было 13-18 px), потом «теперь стрелочки слишком далеко,
+   надо золотую середину» (22 px) - правый край уголка в 14 px от края списка (П-696) */
 .sel-wrap::after {
-  content: ""; position: absolute; right: 22px; top: 50%; width: 7px; height: 7px; pointer-events: none;
+  content: ""; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; pointer-events: none;
   border-right: 2px solid var(--text-dim); border-bottom: 2px solid var(--text-dim);
   transform: translateY(-70%) rotate(45deg);
 }
