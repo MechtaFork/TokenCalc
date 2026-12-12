@@ -1,7 +1,7 @@
 {
   "name": "tokencalc",
   "productName": "TokenCalc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Token calculator: paste text, code, images, PDFs, documents or a whole folder and see how many tokens it takes in Claude, GPT, Gemini and open models, what it costs and how much of the context window it fills",
   "author": "MechtaFork",
   "license": "MIT",

@@ -11,11 +11,11 @@ folder - and see how many tokens it takes in Claude, GPT, Gemini and open models
 DeepSeek), what the request costs and how much of the context window it fills. Nothing leaves the page
 unless you press a button for it.
 
-**Version 0.1.0** - the site, and a Windows program (Portable and Setup) in [Releases](https://github.com/MechtaFork/TokenCalc/releases).
+**Version 0.1.0** (0.2.0 with the new look and 10 themes is ready, not released) - the site, and a Windows program (Portable and Setup) in [Releases](https://github.com/MechtaFork/TokenCalc/releases).
 
 ![Main screen](docs/screens/main-en.png)
 
-| Light theme | Phone | Tokens in the text |
+| Cotton theme | Phone | Tokens in the text |
 | --- | --- | --- |
 | ![Light](docs/screens/light.png) | ![Phone](docs/screens/phone.png) | ![Highlight](docs/screens/highlight.png) |
 
@@ -32,8 +32,15 @@ unless you press a button for it.
 - **Tokens in the text:** each token coloured, by GPT (o200k) or an open tokenizer.
 - **How to spend less:** shrink a photo, send text instead of a PDF, drop extra spaces, the cache - with the
   saving in tokens.
-- **Text statistics, history** of the last 30 counts, a rough **subscription** card, five themes as in
-  Paint, Russian and English, built-in help.
+- **Text statistics, history** of the last 30 counts, a rough **subscription** card, Russian and English,
+  built-in help (F1).
+- **Looks like a service, not a test page** (0.2.0, not released yet): a top bar with the sections, a page title,
+  the text box filling its column, an empty state with "Paste an example", prices grouped by family with
+  labelled columns, keys (F1, Ctrl+O), a visible focus ring, 150 ms transitions that stop with "reduce motion".
+- **10 themes** as in Paint Pro and the calculators: Emerald glass, Sunset, Ocean, Cotton, MechtaFork dark,
+  Winter night (snow and frost), OLED black, Terminal amber (scan lines), Macintosh 84, Retro 95 - the retro
+  ones with their own buttons and fonts; effects switch off, never over the text box. An old saved theme moves
+  to the nearest new one.
 
 ## How it counts
 
@@ -84,16 +91,22 @@ npm run test:web
 npm run mutate
 ```
 
-- **Core laws (vitest + fast-check, 82):** the tables of the Anthropic and OpenAI docs, resized pictures
+- **Core laws (vitest + fast-check, 85):** the tables of the Anthropic and OpenAI docs, resized pictures
   never exceed the limits and keep the aspect, adding an input never lowers a total, the total is the sum
   of its parts, cost is linear, long-context and cache rates, token pieces join back into the text (any
   Unicode), history never grows past 30 and survives broken storage, both languages have the same keys.
 - **Branch coverage:** 97.5 % of the core and all code without a window (threshold 90 %, in CI).
-- **Page (Playwright, headless Chromium, 21):** no network without a button, pictures, clipboard, PDF,
+- **Page (Playwright, headless Chromium, 22):** no network without a button, pictures, clipboard, PDF,
   .docx, broken files, folders, sorting and filters, highlight, mocked exact counts (the key never in a
-  URL), five themes readable, both languages, help, broken saved data, history, prices, 360/768/1920 px
+  URL), ten themes, both languages, help, broken saved data, history, prices, 360/768/1920 px
   without horizontal scroll or overlaps, 20 rounds without memory growth.
-- **Mutants:** `tools/mutate.js` breaks one rule at a time (30 mutants), every one is caught.
+- **Look and use (Playwright, 18, `tests/web/ui.spec.cjs`):** every label readable (WCAG 4.5:1, the brightest
+  spot of the theme background, snow and scan lines counted) in all 10 themes at 1280 and 360 px, list chevrons
+  20+ px from the edge, the top bar without overlaps or cut text from 1280 to 320 px, the main thing on the first
+  screen, sections, keys and focus, the empty state, no mostly-empty panels, effects and reduced motion, the old
+  theme moving over.
+- **Mutants:** `tools/mutate.js` breaks one core rule at a time (37), `tools/ui-mutate.cjs` one look rule at a
+  time on a copy of the page (31) - every one is caught.
 
 ## Third-party code
 

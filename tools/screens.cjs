@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const { png } = require('../tests/web/png.cjs');
 
-const OUT = path.join(__dirname, '..', 'docs', 'screens');
+const OUT = process.env.SHOTS_OUT || path.join(__dirname, '..', 'docs', 'screens');
 const FIX = path.join(__dirname, '..', 'tests', 'web', 'fixtures');
 const SAMPLE_RU = `Сделай обзор этого кода и найди ошибки.
 
@@ -25,15 +25,17 @@ const SAMPLE_EN = 'Review this function and find the bugs.\n\nfunction total(ite
   await new Promise((r) => setTimeout(r, 700));
   const browser = await chromium.launch({ headless: true });
   const shots = [
-    { name: 'main-ru', lang: 'ru', theme: 'glass', w: 1280, h: 1500 },
-    { name: 'main-en', lang: 'en', theme: 'glass', w: 1280, h: 1500 },
-    { name: 'light', lang: 'ru', theme: 'light', w: 1280, h: 1500 },
-    { name: 'formal', lang: 'en', theme: 'formal', w: 1280, h: 1500 },
-    { name: 'night', lang: 'ru', theme: 'night', w: 1280, h: 1500 },
-    { name: 'warm', lang: 'ru', theme: 'warm', w: 1280, h: 1500 },
-    { name: 'phone', lang: 'ru', theme: 'glass', w: 360, h: 2400 },
-    { name: 'highlight', lang: 'ru', theme: 'glass', w: 1280, h: 1100, highlight: true },
-    { name: 'help', lang: 'ru', theme: 'glass', w: 1280, h: 900, help: true },
+    { name: 'main-ru', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 1500 },
+    { name: 'main-en', lang: 'en', theme: 'emerald-glass', w: 1280, h: 1500 },
+    { name: 'empty', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 800, empty: true },
+    ...['sunset', 'ocean-glass', 'cotton', 'brand-dark', 'winter-night', 'oled', 'term-amber', 'mac84', 'retro95']
+      .map((th) => ({ name: 'theme-' + th, lang: 'ru', theme: th, w: 1280, h: 1500 })),
+    { name: 'phone', lang: 'ru', theme: 'emerald-glass', w: 360, h: 2400 },
+    { name: 'phone-empty', lang: 'ru', theme: 'emerald-glass', w: 360, h: 740, empty: true },
+    { name: 'tablet', lang: 'en', theme: 'cotton', w: 820, h: 1200 },
+    { name: 'highlight', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 1100, highlight: true },
+    { name: 'menu', lang: 'ru', theme: 'winter-night', w: 1280, h: 800, menu: true },
+    { name: 'help', lang: 'ru', theme: 'emerald-glass', w: 1280, h: 900, help: true },
   ];
   for (const s of shots) {
     const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 1 });
@@ -46,6 +48,13 @@ const SAMPLE_EN = 'Review this function and find the bugs.\n\nfunction total(ite
     await page.goto('http://127.0.0.1:4182/');
     await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
     await page.waitForFunction(() => window.__tokencalc && window.__tokencalc.ready());
+    if (s.empty) {
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(OUT, s.name + '.png') });
+      await ctx.close();
+      console.log(s.name);
+      continue;
+    }
     await page.fill('#text', s.lang === 'ru' ? SAMPLE_RU : SAMPLE_EN);
     await page.setInputFiles('#pick-files', [
       { name: s.lang === 'ru' ? 'скриншот.png' : 'screenshot.png', mimeType: 'image/png', buffer: png(1920, 1080) },
@@ -57,11 +66,15 @@ const SAMPLE_EN = 'Review this function and find the bugs.\n\nfunction total(ite
       await page.click('#hl-box summary');
       await page.waitForTimeout(200);
     }
+    if (s.menu) {
+      await page.click('#btn-theme');
+      await page.waitForTimeout(200);
+    }
     if (s.help) {
       await page.click('#btn-help');
       await page.waitForTimeout(200);
     }
-    if (!s.help && !s.highlight) {
+    if (!s.help && !s.highlight && !s.menu) {
       // grow the window to the whole page: a fixed background then covers it all (fullPage would cut it)
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       await page.setViewportSize({ width: s.w, height: h });

@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { encode, decode } from '../../web/vendor/o200k.js';
 import { tokenPieces, roughPieces } from '../../web/js/core/pieces.js';
 import { anthropicBody, anthropicHeaders, geminiBody, geminiHeaders, parseCount, plausibleKey, GEMINI_URL, ANTHROPIC_URL } from '../../web/js/core/api.js';
-import { THEMES, normalizeTheme, applyTheme, savedTheme, pickLang, THEME_KEY, LANG_KEY } from '../../web/js/core/theme.js';
+import { THEME_IDS, THEME_LIST, MIGRATE, normalizeTheme, applyTheme, savedTheme, themeLabel, fxEnabled, setFxEnabled, fxClasses, fxClipPath, unionRects, pickLang, THEME_KEY, FX_KEY, LANG_KEY } from '../../web/js/core/theme.js';
 import { STR, tr, fmtInt, fmtCtx, fmtUsd, fmtPct } from '../../web/js/i18n.js';
 
 const enc = (s) => encode(s, { disallowedSpecial: new Set() });
@@ -83,7 +83,8 @@ describe('API requests', () => {
 
 function fakeEl() {
   const a = {};
-  return { setAttribute: (k, v) => (a[k] = v), removeAttribute: (k) => delete a[k], a };
+  const cls = new Set();
+  return { setAttribute: (k, v) => (a[k] = v), removeAttribute: (k) => delete a[k], a, cls, classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } };
 }
 function mem(init = {}) {
   const m = new Map(Object.entries(init));
@@ -91,21 +92,67 @@ function mem(init = {}) {
 }
 
 describe('themes and language', () => {
-  it('five themes; unknown falls back to Glass which has no attribute', () => {
-    expect(THEMES.length).toBe(5);
-    expect(normalizeTheme('pink')).toBe('glass');
+  it('ten themes (П-592); old five move to the nearest new one; junk and prototype names fall back to Emerald glass', () => {
+    expect(THEME_IDS).toEqual(['emerald-glass', 'sunset', 'ocean-glass', 'cotton', 'brand-dark', 'winter-night', 'oled', 'term-amber', 'mac84', 'retro95']);
+    expect(MIGRATE).toEqual({ glass: 'emerald-glass', formal: 'brand-dark', light: 'cotton', night: 'oled', warm: 'sunset' });
+    for (const [a, b] of Object.entries(MIGRATE)) {
+      expect(normalizeTheme(a)).toBe(b);
+      expect(normalizeTheme(' ' + a.toUpperCase() + ' ')).toBe(b);
+    }
+    for (const junk of ['pink', '', null, undefined, '__proto__', 'toString', 'constructor', 42]) expect(normalizeTheme(junk)).toBe('emerald-glass');
+    expect(normalizeTheme('oled')).toBe('oled');
     const el = fakeEl();
     const s = mem();
-    expect(applyTheme(el, 'light', s)).toBe('light');
-    expect(el.a['data-theme']).toBe('light');
-    expect(s.m.get(THEME_KEY)).toBe('light');
-    applyTheme(el, 'glass', s);
-    expect(el.a['data-theme']).toBeUndefined();
-    expect(savedTheme(s)).toBe('glass');
-    expect(savedTheme(null)).toBe('glass');
+    expect(applyTheme(el, 'cotton', s)).toBe('cotton');
+    expect(el.a['data-theme']).toBe('cotton');
+    expect(el.a['data-style']).toBe('modern');
+    expect(el.cls.has('theme-light')).toBe(true);
+    expect(s.m.get(THEME_KEY)).toBe('cotton');
+    applyTheme(el, 'term-amber', s);
+    expect(el.a['data-style']).toBe('crt');
+    expect(el.cls.has('theme-light')).toBe(false);
+    applyTheme(el, 'retro95', s);
+    expect(el.a['data-style']).toBe('win95');
+    expect(savedTheme(mem({ [THEME_KEY]: 'night' }))).toBe('oled');
+    expect(savedTheme(null)).toBe('emerald-glass');
     const bad = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
-    expect(applyTheme(fakeEl(), 'night', bad)).toBe('night');
-    expect(savedTheme(bad)).toBe('glass');
+    expect(applyTheme(fakeEl(), 'oled', bad)).toBe('oled');
+    expect(savedTheme(bad)).toBe('emerald-glass');
+    expect(themeLabel('sunset', 'ru').name).toBe('Закат');
+    expect(themeLabel('sunset', 'en').name).toBe('Sunset');
+    expect(themeLabel('junk', 'en').note.length).toBeGreaterThan(5);
+    for (const t of THEME_LIST) expect(t.sw).toHaveLength(3);
+  });
+  it('effects: one switch, on by default, only themes with effects get layer classes', () => {
+    const s = mem();
+    expect(fxEnabled(s)).toBe(true);
+    expect(fxEnabled(null)).toBe(true);
+    expect(fxClasses('winter-night', true)).toEqual(['fx-snow', 'fx-frost']);
+    expect(fxClasses('term-amber', true)).toEqual(['fx-scan']);
+    expect(fxClasses('emerald-glass', true)).toEqual([]);
+    expect(setFxEnabled(s, false)).toBe(false);
+    expect(s.m.get(FX_KEY)).toBe('0');
+    expect(fxEnabled(s)).toBe(false);
+    expect(fxClasses('winter-night', fxEnabled(s))).toEqual([]);
+    setFxEnabled(s, true);
+    expect(fxEnabled(s)).toBe(true);
+    const bad = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
+    expect(fxEnabled(bad)).toBe(true);
+    expect(setFxEnabled(bad, true)).toBe(true);
+  });
+  it('effect holes: overlapping holes merge, the clip path cuts each hole once', () => {
+    const merged = unionRects([{ left: 0, top: 0, right: 10, bottom: 10 }, { left: 5, top: 5, right: 15, bottom: 15 }, { left: 3, top: 3, right: 3, bottom: 9 }]);
+    const area = merged.reduce((a, b) => a + (b.right - b.left) * (b.bottom - b.top), 0);
+    expect(area).toBe(175);
+    for (let i = 0; i < merged.length; i++) for (let j = i + 1; j < merged.length; j++) {
+      const a = merged[i], b = merged[j];
+      expect(Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))).toBe(0);
+    }
+    expect(unionRects([{ left: 1, top: 1, right: 2, bottom: 2 }])).toHaveLength(1);
+    expect(unionRects(null)).toEqual([]);
+    const cp = fxClipPath(100.04, 50, [{ left: 10, top: 10, right: 20, bottom: 20 }, { left: 5, top: 5, right: 5, bottom: 9 }]);
+    expect(cp.startsWith('polygon(evenodd, 0 0, 100px 0, 100px 50px, 0 50px, 0 0, 10px 10px')).toBe(true);
+    expect((cp.match(/px/g) || []).length).toBe(4 + 10); // рамка 4, одна дыра 10, пустая пропущена
   });
   it('language: saved, else the browser, Russian for ru/uk/be/kk', () => {
     expect(pickLang(mem({ [LANG_KEY]: 'en' }), 'ru-RU')).toBe('en');
@@ -140,7 +187,7 @@ describe('texts', () => {
     expect(tr('ru', 'window', {})).toContain('{p}');
     expect(tr('xx', 'help')).toBe('How to use');
     expect(tr('ru', 'no.such.key')).toBe('no.such.key');
-    expect(tr('ru', 'themes').light).toBe('Светлая');
+    expect(tr('ru', 'navPrices')).toBe('Цены');
     expect(fmtInt('ru', 1234567)).toMatch(/^1\s234\s567$/);
     expect(fmtInt('en', 1234.6)).toBe('1,235');
     expect(fmtInt('xx', null)).toBe('0');

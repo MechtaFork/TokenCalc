@@ -8,7 +8,7 @@ import { classify, isNoisy, looksBinary, heaviest, extOf, MAX_TEXT_BYTES } from 
 import { loadHistory, addHistory, safeGet, safeSet, titleOf, HISTORY_KEY } from './core/history.js';
 import { tokenPieces, roughPieces } from './core/pieces.js';
 import { plausibleKey } from './core/api.js';
-import { THEMES, applyTheme, savedTheme, pickLang, LANG_KEY } from './core/theme.js';
+import { THEME_LIST, applyTheme, savedTheme, themeInfo, themeLabel, fxEnabled, setFxEnabled, fxClasses, fxClipPath, unionRects, pickLang, LANG_KEY } from './core/theme.js';
 import { STR, tr, fmtInt, fmtCtx, fmtUsd, fmtPct } from './i18n.js';
 import * as E from './engines.js';
 
@@ -98,8 +98,11 @@ function applyI18n() {
   for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
   for (const n of document.querySelectorAll('[data-i18n-placeholder]')) n.placeholder = t(n.dataset.i18nPlaceholder);
   for (const n of document.querySelectorAll('[data-i18n-title]')) n.title = t(n.dataset.i18nTitle);
+  for (const n of document.querySelectorAll('[data-i18n-aria]')) n.setAttribute('aria-label', t(n.dataset.i18nAria));
   $('btn-lang').textContent = S.lang === 'ru' ? 'EN' : 'RU';
-  $('btn-theme').textContent = `${t('theme')}: ${t('themes')[S.theme]}`;
+  $('theme-name').textContent = themeLabel(S.theme, S.lang).name;
+  $('btn-theme').setAttribute('aria-label', `${t('theme')}: ${themeLabel(S.theme, S.lang).name}`);
+  $('btn-theme').title = `${t('theme')}: ${themeLabel(S.theme, S.lang).name}`;
   $('prices-date').textContent = t('pricesDate', { date: PRICES_DATE.split('-').reverse().join('.') });
   buildThemeMenu();
   buildModelSelect();
@@ -112,20 +115,83 @@ function applyI18n() {
 function buildThemeMenu() {
   const menu = $('theme-menu');
   menu.replaceChildren();
-  for (const id of THEMES) {
-    const b = el('button', 'menu-item', t('themes')[id]);
+  // каждая тема - строка с образцом цвета (основа, текст, акцент), названием и пояснением; место под галочку постоянное
+  for (const th of THEME_LIST) {
+    const lab = themeLabel(th.id, S.lang);
+    const b = el('button', 'menu-item');
     b.type = 'button';
     b.setAttribute('role', 'menuitemradio');
-    b.setAttribute('aria-checked', String(id === S.theme));
-    b.dataset.theme = id;
+    b.setAttribute('aria-checked', String(th.id === S.theme));
+    b.dataset.theme = th.id;
+    const sw = el('span', 'sw');
+    sw.setAttribute('aria-hidden', 'true');
+    sw.style.background = `linear-gradient(135deg, ${th.sw[0]} 0 50%, ${th.sw[2]} 50% 100%)`;
+    sw.style.borderColor = th.sw[1];
+    const txt = el('span', 'mi-text');
+    txt.append(el('span', 'mi-name', lab.name), el('span', 'mi-note', lab.note));
+    b.append(el('span', 'mi-check', th.id === S.theme ? '✓' : ''), sw, txt);
     b.addEventListener('click', () => {
-      S.theme = applyTheme(document.documentElement, id, store);
+      S.theme = applyTheme(document.documentElement, th.id, store);
       closeThemeMenu();
       applyI18n();
+      refreshFx();
+      $('btn-theme').focus();
     });
     menu.append(b);
   }
+  // выключатель эффектов (снег, иней, развёртка) - только у тем, где они есть
+  if (themeInfo(S.theme).fx.length) {
+    const on = fxEnabled(store);
+    const fx = el('button', 'menu-item fx-toggle');
+    fx.type = 'button';
+    fx.id = 'fx-toggle';
+    fx.setAttribute('role', 'menuitemcheckbox');
+    fx.setAttribute('aria-checked', String(on));
+    fx.append(el('span', 'mi-check', on ? '✓' : ''), el('span', 'sw sw-fx', '✦'), el('span', 'mi-text', t('effects')));
+    fx.addEventListener('click', () => {
+      setFxEnabled(store, !fxEnabled(store));
+      refreshFx();
+      buildThemeMenu();
+      $('fx-toggle').focus();
+    });
+    menu.append(el('div', 'menu-sep'), fx);
+  }
 }
+
+// Слой эффектов темы: первый ребёнок body, мышь проходит насквозь; над полем текста и подсветкой токенов - дыры
+// (снег и развёртка меняют видимый цвет того, что читаешь и правишь). Снег ложится только на фон между панелями:
+// хлопья поверх заголовка и надписей их не читать (закон читаемости, телефон, «Зимняя ночь»).
+const FX_HOLES = ['#text', '#hl'];
+const FX_SNOW_HOLES = ['.topbar', '.intro h1', '.intro .tagline', '.panel', '.foot > *'];
+function refreshFx() {
+  let layer = $('fx-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'fx-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(layer, document.body.firstChild);
+  }
+  const on = fxEnabled(store);
+  document.documentElement.classList.toggle('no-fx', !on);
+  layer.className = fxClasses(S.theme, on).join(' ');
+  if (!layer.className) {
+    layer.style.clipPath = '';
+    return;
+  }
+  const rects = [];
+  const holes = themeInfo(S.theme).fx.includes('snow') ? FX_HOLES.concat(FX_SNOW_HOLES) : FX_HOLES;
+  for (const sel of holes) {
+    for (const n of document.querySelectorAll(sel)) {
+      if (!n.getClientRects().length) continue;
+      const b = n.getBoundingClientRect();
+      // дыра обрезается рамкой слоя: часть за краем окна иначе выворачивает чётно-нечётное правило (снег «внутри» дыры)
+      const r = { left: Math.max(0, b.left), top: Math.max(0, b.top), right: Math.min(window.innerWidth, b.right), bottom: Math.min(window.innerHeight, b.bottom) };
+      if (r.right > r.left && r.bottom > r.top) rects.push(r);
+    }
+  }
+  layer.style.clipPath = fxClipPath(window.innerWidth, window.innerHeight, unionRects(rects));
+}
+
 function closeThemeMenu() {
   $('theme-menu').hidden = true;
   $('btn-theme').setAttribute('aria-expanded', 'false');
@@ -180,24 +246,34 @@ function buildFamilies() {
 function buildPrices() {
   const box = $('prices');
   box.replaceChildren();
-  for (const m of models().filter((x) => x.price)) {
-    const row = el('div', 'price-row');
-    row.append(el('span', 'price-name', m.name));
-    for (const k of ['in', 'out']) {
-      const inp = document.createElement('input');
-      inp.type = 'number';
-      inp.min = '0';
-      inp.step = '0.01';
-      inp.value = String(m.price[k]);
-      inp.setAttribute('aria-label', `${m.name} ${k === 'in' ? t('costIn') : t('costOut')}`);
-      inp.addEventListener('change', () => {
-        S.prices[m.id] = { ...(S.prices[m.id] || {}), [k]: inp.value };
-        safeSet(store, PRICES_KEY, S.prices);
-        render();
-      });
-      row.append(inp);
+  // по семействам: у каждой группы своя шапка «семейство · вход · ответ» - числа подписаны в любой колонке
+  for (const fam of FAMILIES) {
+    const list = models().filter((x) => x.price && x.family === fam);
+    if (!list.length) continue;
+    const group = el('div', 'price-group');
+    const head = el('div', 'price-row price-head');
+    head.append(el('span', 'price-fam', t('families')[fam]), el('span', null, t('priceIn')), el('span', null, t('priceOut')));
+    group.append(head);
+    for (const m of list) {
+      const row = el('div', 'price-row');
+      row.append(el('span', 'price-name', m.name));
+      for (const k of ['in', 'out']) {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '0';
+        inp.step = '0.01';
+        inp.value = String(m.price[k]);
+        inp.setAttribute('aria-label', `${m.name} ${k === 'in' ? t('costIn') : t('costOut')}`);
+        inp.addEventListener('change', () => {
+          S.prices[m.id] = { ...(S.prices[m.id] || {}), [k]: inp.value };
+          safeSet(store, PRICES_KEY, S.prices);
+          render();
+        });
+        row.append(inp);
+      }
+      group.append(row);
     }
-    box.append(row);
+    box.append(group);
   }
 }
 
@@ -308,6 +384,10 @@ function renderResult(rows, items) {
   // open models waiting for their tokenizer do not make the general number rough
   const anyRough = rows.some((r) => r.rough && !r.missingTokenizer);
   $('general').textContent = fmtInt(S.lang, general);
+  // пустое состояние: пока ничего не введено - подсказка, что делать, вместо нулей
+  const empty = !items.length;
+  $('empty').hidden = !empty;
+  document.body.classList.toggle('is-empty', empty);
   $('general-note').textContent = anyRough ? t('generalRough') : t('generalNote');
 
   const ms = models();
@@ -503,6 +583,7 @@ function remember(rows) {
 function renderHistory() {
   const ul = $('history');
   ul.replaceChildren();
+  $('btn-history-clear').hidden = !S.history.length; // чистить нечего - кнопки нет
   if (!S.history.length) {
     ul.append(el('li', 'hint', t('historyEmpty')));
     return;
@@ -928,6 +1009,38 @@ function wire() {
     }
   });
   $('btn-help').addEventListener('click', () => $('help').showModal());
+  // «Пример»: первое открытие - сразу видно, как выглядит подсчёт (поле не пустое - не трогаем написанное)
+  $('btn-sample').addEventListener('click', () => {
+    const box = $('text');
+    if (box.value.trim() && !confirm(t('sampleReplace'))) return;
+    box.value = t('sampleText');
+    onText();
+    box.focus();
+  });
+  // клавиши: F1 - справка, Ctrl+O - файлы, Ctrl+Shift+L - язык; Esc закрывает справку сам (dialog)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'F1') {
+      e.preventDefault();
+      if (!$('help').open) $('help').showModal();
+    } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'o' || e.key === 'O' || e.key === 'щ' || e.key === 'Щ')) {
+      e.preventDefault();
+      $('pick-files').click();
+    }
+  });
+  wireNav();
+  const fxLater = () => {
+    if (fxQueued) return;
+    fxQueued = true;
+    requestAnimationFrame(() => {
+      fxQueued = false;
+      refreshFx();
+    });
+  };
+  window.addEventListener('scroll', fxLater, { passive: true });
+  window.addEventListener('resize', fxLater);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fxLater).observe(document.body);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fxLater).observe($('text'));
+  $('hl-box').addEventListener('toggle', fxLater);
   $('help-close').addEventListener('click', () => $('help').close());
   $('btn-exact').addEventListener('click', countExact);
   $('btn-hf').addEventListener('click', loadOpen);
@@ -947,10 +1060,36 @@ function wire() {
   });
 }
 
+let fxQueued = false;
+
+// Навигация шапки: ссылка текущего раздела помечена aria-current (по тому, какой раздел под шапкой).
+function wireNav() {
+  const links = [...document.querySelectorAll('#nav a')];
+  const secs = links.map((a) => document.querySelector(a.getAttribute('href')));
+  const mark = () => {
+    const top = $('topbar').getBoundingClientRect().bottom + 24;
+    let cur = 0;
+    secs.forEach((sec, i) => {
+      if (sec && sec.getBoundingClientRect().top <= top) cur = i;
+    });
+    // долистали до конца - последний раздел, даже если он короче экрана
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      const vis = secs.map((sec, i) => [sec, i]).filter(([sec]) => sec && sec.getBoundingClientRect().top < window.innerHeight);
+      if (vis.length) cur = Math.max(cur, vis[vis.length - 1][1]);
+    }
+    links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  window.addEventListener('scroll', mark, { passive: true });
+  window.addEventListener('resize', mark);
+  for (const a of links) a.addEventListener('click', () => setTimeout(mark, 0));
+  mark();
+}
+
 // ---------- start ----------
-S.theme = applyTheme(document.documentElement, S.theme, null);
+S.theme = applyTheme(document.documentElement, S.theme, store); // перенесённое старое имя сразу пересохраняется
 applyI18n();
 wire();
+refreshFx();
 readKeys();
 renderHistory();
 render();

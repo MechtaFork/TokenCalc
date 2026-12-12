@@ -1,6 +1,6 @@
 {
-  "killed": 30,
-  "total": 30,
+  "killed": 37,
+  "total": 37,
   "results": [
     {
       "name": "claude-patch-size",
@@ -111,7 +111,35 @@
       "status": "killed"
     },
     {
-      "name": "theme-default",
+      "name": "theme-migrate",
+      "status": "killed"
+    },
+    {
+      "name": "theme-proto",
+      "status": "killed"
+    },
+    {
+      "name": "theme-style",
+      "status": "killed"
+    },
+    {
+      "name": "theme-light-class",
+      "status": "killed"
+    },
+    {
+      "name": "fx-default-on",
+      "status": "killed"
+    },
+    {
+      "name": "fx-classes-off",
+      "status": "killed"
+    },
+    {
+      "name": "fx-union",
+      "status": "killed"
+    },
+    {
+      "name": "fx-empty-hole",
       "status": "killed"
     },
     {

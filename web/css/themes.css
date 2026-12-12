@@ -1,168 +1,610 @@
 /*
-  Themes - the same five as Paint Pro and the calculators (values copied from
-  Calculators/calcpro-glass/src/themes.css): Glass (default, no attribute), Formal, Light, Night, Warm.
-  A theme is a set of the same variables; switching is data-theme on <html>.
-  --ink is the colour of glass layers (R G B): white in dark themes, dark in Light.
+  Темы TokenCalc - те же 10, что в Paint Pro, калькуляторах и программах Хаба (выбор Алексея 11.12.2026, П-592).
+  Тема - data-theme на <html> (ставит js/theme-boot.js до первой отрисовки), подача - data-style и presentation.css.
+  Блок между метками пишет tools/themes/export.mjs репо Paint (node tools/themes/export.mjs tokencalc <папка TokenCalc>),
+  руками не править. Шрифты фирменной темы лежат рядом (css/fonts), без сети.
 */
 
-:root {
-  --glass-bg: rgba(255, 255, 255, 0.08);
-  --glass-bg-strong: rgba(255, 255, 255, 0.14);
-  --glass-bg-soft: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-border-strong: rgba(255, 255, 255, 0.32);
-  --glass-highlight: rgba(255, 255, 255, 0.45);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-  --blur: blur(28px) saturate(190%);
-  --blur-strong: blur(40px) saturate(220%);
-  --text: #f4f4f8;
-  --text-dim: rgba(244, 244, 248, 0.62);
-  --accent: #5b8def;
-  --accent-2: #9d5bef;
-  --accent-grad: linear-gradient(135deg, #5b8def 0%, #9d5bef 100%);
-  --accent-glow: 0 0 24px rgba(91, 141, 239, 0.55);
-  --danger: #ff5b5b;
-  --success: #2dd4a8;
-  --app-base: #12101f;
-  --app-bg:
-    radial-gradient(80% 60% at 12% -10%, rgba(120, 90, 255, 0.55), transparent 60%),
-    radial-gradient(65% 50% at 95% 8%, rgba(255, 100, 180, 0.40), transparent 55%),
-    radial-gradient(60% 70% at 85% 110%, rgba(60, 200, 255, 0.40), transparent 60%),
-    radial-gradient(50% 50% at 5% 105%, rgba(100, 255, 180, 0.30), transparent 60%),
-    linear-gradient(135deg, #0e0c1a 0%, #1a1330 50%, #0c1024 100%);
+/* themes-10:css:begin - пишет tools/themes/export.mjs (репо Paint, ветка themes-10), руками не править */
+@font-face { font-family: 'Onest'; font-style: normal; font-weight: 300 700; font-display: swap; src: url(fonts/onest-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Onest'; font-style: normal; font-weight: 300 700; font-display: swap; src: url(fonts/onest-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 300 800; font-display: swap; src: url(fonts/unbounded-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 300 800; font-display: swap; src: url(fonts/unbounded-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-  --ink: 255 255 255;
-  --accent-rgb: 91 141 239;
-  --key-rgb: 60 60 75;
-  --util-rgb: 205 205 215;
-  --on-accent: #ffffff;
-  --util-text: #1a1a1a;
-}
-
-/* «Строгая»: без цветных пятен, приглушённый синий, ровный тёмный фон. */
-:root[data-theme="formal"] {
-  --danger: #ff5b5b;
-  --success: #2dd4a8;
-  --glass-bg: rgba(255, 255, 255, 0.055);
-  --glass-bg-strong: rgba(255, 255, 255, 0.10);
-  --glass-bg-soft: rgba(255, 255, 255, 0.035);
-  --glass-border: rgba(255, 255, 255, 0.11);
-  --glass-border-strong: rgba(255, 255, 255, 0.20);
+/* Изумрудное стекло */
+:root, :root[data-theme="emerald-glass"] {
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-bg-strong: rgba(255, 255, 255, 0.098);
+  --glass-bg-soft: rgba(255, 255, 255, 0.042);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.288);
   --glass-highlight: rgba(255, 255, 255, 0.22);
-  --glass-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --blur: blur(20px) saturate(120%);
-  --blur-strong: blur(28px) saturate(130%);
-  --text: #e6e8ec;
-  --text-dim: rgba(230, 232, 236, 0.55);
-  --accent: #4a7ab8;
-  --accent-2: #5c7fa6;
-  --accent-grad: linear-gradient(135deg, #4a7ab8 0%, #5c7fa6 100%);
-  --accent-glow: 0 0 12px rgba(74, 122, 184, 0.30);
-  --app-base: #1f242e;
-  --app-bg: linear-gradient(160deg, #1b1f27 0%, #232833 55%, #191d25 100%);
-
+  --glass-shadow: 0 0.9em 2.4em rgba(0, 0, 0, 0.5);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --blur: blur(18px) saturate(140%);
+  --blur-strong: blur(27px) saturate(160%);
+  --text: #e9fff6;
+  --text-dim: #b6cac3;
+  --accent: #34d399;
+  --accent-2: #34c3d3;
+  --accent-grad: linear-gradient(135deg, #34d399 0%, #34c3d3 100%);
+  --accent-glow: 0 0 14px rgba(52, 211, 153, 0.35);
+  --accent-text: #020a08;
+  --selection: #206049;
+  --selection-text: #e9fff6;
+  --danger: #f4b2ae;
+  --success: #5ad79f;
+  --app-base: #04140f;
+  --app-bg: radial-gradient(75% 85% at 10% 0%, rgba(16, 185, 129, 0.35), transparent 70%), radial-gradient(75% 85% at 90% 100%, rgba(14, 165, 233, 0.2), transparent 70%), linear-gradient(140deg, #04140f 0%, #04140f 55%, #04140f 100%);
+  --radius: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
   --ink: 255 255 255;
-  --accent-rgb: 74 122 184;
-  --key-rgb: 62 68 80;
-  --util-rgb: 112 120 134;
-  --on-accent: #ffffff;
-  --util-text: #e6e8ec;
+  --accent-rgb: 52 211 153;
+  --on-accent: #020a08;
+  --glass-sat: 140%;
+  --menu-bg: #162420;
+  --code-bg: rgba(2, 10, 8, 0.6);
+  --code-gutter: #b6cac3;
+  --code-text: #e9fff6;
+  --code-cursor: #e9fff6;
+  --code-select: rgba(52, 211, 153, 0.35);
+  --code-active: rgba(255, 255, 255, 0.05);
+  --code-keyword: #c792ea;
+  --code-string: #c3e88d;
+  --code-number: #f78c6c;
+  --code-comment: #9ea6b9;
+  --code-def: #82aaff;
+  --code-type: #ffcb6b;
+  --code-builtin: #89ddff;
+  --code-atom: #f78c6c;
+  --code-meta: #ffcb6b;
+  --code-op: #89ddff;
+  --term-out: #e9fff6;
+  --term-err: #ff8a80;
+  --term-warn: #ffcb6b;
+  --term-info: #5fd3b8;
+  --term-in: #e6db74;
+  --err-line: rgba(244, 178, 174, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
 }
-
-/* «Светлая»: тёмный текст на светлом, стекло становится тёмным с малой прозрачностью. */
-:root[data-theme="light"] {
-  --danger: #ff5b5b;
-  --success: #2dd4a8;
-  --glass-bg: rgba(22, 26, 38, 0.045);
-  --glass-bg-strong: rgba(22, 26, 38, 0.10);
-  --glass-bg-soft: rgba(22, 26, 38, 0.03);
-  --glass-border: rgba(22, 26, 38, 0.14);
-  --glass-border-strong: rgba(22, 26, 38, 0.26);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --glass-shadow: 0 6px 20px rgba(30, 40, 70, 0.14);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --blur: blur(18px) saturate(130%);
-  --blur-strong: blur(26px) saturate(140%);
-  --text: #1b2030;
-  --text-dim: rgba(27, 32, 48, 0.58);
-  --accent: #3a6fd8;
-  --accent-2: #7a52d0;
-  --accent-grad: linear-gradient(135deg, #3a6fd8 0%, #7a52d0 100%);
-  --accent-glow: 0 0 14px rgba(58, 111, 216, 0.28);
-  --app-base: #e8ecf3;
-  --app-bg: linear-gradient(160deg, #eff2f7 0%, #e3e8f0 55%, #dde3ed 100%);
-
-  --ink: 22 26 38;
-  --accent-rgb: 58 111 216;
-  --key-rgb: 255 255 255;
-  --util-rgb: 196 203 216;
-  --on-accent: #ffffff;
-  --util-text: #1b2030;
-}
-
-/* «Ночная»: почти чёрный фон для тёмной комнаты, всё приглушено. */
-:root[data-theme="night"] {
-  --danger: #ff5b5b;
-  --success: #2dd4a8;
-  --glass-bg: rgba(255, 255, 255, 0.045);
-  --glass-bg-strong: rgba(255, 255, 255, 0.085);
-  --glass-bg-soft: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.09);
-  --glass-border-strong: rgba(255, 255, 255, 0.17);
-  --glass-highlight: rgba(255, 255, 255, 0.18);
-  --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.10);
-  --blur: blur(18px) saturate(110%);
-  --blur-strong: blur(26px) saturate(120%);
-  --text: #dcdde3;
-  --text-dim: rgba(220, 221, 227, 0.48);
-  --accent: #4668a8;
-  --accent-2: #6a5aa0;
-  --accent-grad: linear-gradient(135deg, #4668a8 0%, #6a5aa0 100%);
-  --accent-glow: 0 0 10px rgba(70, 104, 168, 0.28);
-  --app-base: #08090e;
-  --app-bg: linear-gradient(160deg, #06070b 0%, #0b0d13 55%, #05060a 100%);
-
+/* Закат */
+:root[data-theme="sunset"] {
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-bg-strong: rgba(255, 255, 255, 0.098);
+  --glass-bg-soft: rgba(255, 255, 255, 0.042);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.288);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 0.9em 2.4em rgba(0, 0, 0, 0.5);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --blur: blur(18px) saturate(140%);
+  --blur-strong: blur(27px) saturate(160%);
+  --text: #fff0f3;
+  --text-dim: #d9cbd0;
+  --accent: #ff7a59;
+  --accent-2: #ffc759;
+  --accent-grad: linear-gradient(135deg, #ff7a59 0%, #ffc759 100%);
+  --accent-glow: 0 0 14px rgba(255, 122, 89, 0.35);
+  --accent-text: #0d0810;
+  --selection: #723f3d;
+  --selection-text: #fff0f3;
+  --danger: #ffbdbf;
+  --success: #90ddb8;
+  --app-base: #1a0f1f;
+  --app-bg: radial-gradient(75% 85% at 10% 100%, rgba(255, 122, 69, 0.4), transparent 70%), radial-gradient(75% 85% at 90% 0%, rgba(255, 61, 139, 0.35), transparent 70%), linear-gradient(140deg, #1a0f1f 0%, #1a0f1f 55%, #1a0f1f 100%);
+  --radius: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
   --ink: 255 255 255;
-  --accent-rgb: 70 104 168;
-  --key-rgb: 34 36 44;
-  --util-rgb: 78 80 92;
-  --on-accent: #ffffff;
-  --util-text: #e0e1e6;
+  --accent-rgb: 255 122 89;
+  --on-accent: #0d0810;
+  --glass-sat: 140%;
+  --menu-bg: #2a202f;
+  --code-bg: rgba(13, 8, 16, 0.6);
+  --code-gutter: #d9cbd0;
+  --code-text: #fff0f3;
+  --code-cursor: #fff0f3;
+  --code-select: rgba(255, 122, 89, 0.35);
+  --code-active: rgba(255, 255, 255, 0.05);
+  --code-keyword: #ce9fed;
+  --code-string: #c3e88d;
+  --code-number: #f89a7e;
+  --code-comment: #adb4c4;
+  --code-def: #8cb1ff;
+  --code-type: #ffcb6b;
+  --code-builtin: #89ddff;
+  --code-atom: #f89a7e;
+  --code-meta: #ffcb6b;
+  --code-op: #89ddff;
+  --term-out: #fff0f3;
+  --term-err: #ff938a;
+  --term-warn: #ffcb6b;
+  --term-info: #5fd3b8;
+  --term-in: #e6db74;
+  --err-line: rgba(255, 189, 191, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
 }
-
-/* «Тёплая»: тёмная, но не синяя - охра и кофе. */
-:root[data-theme="warm"] {
-  --danger: #ff5b5b;
-  --success: #2dd4a8;
-  --glass-bg: rgba(255, 236, 210, 0.07);
-  --glass-bg-strong: rgba(255, 236, 210, 0.13);
-  --glass-bg-soft: rgba(255, 236, 210, 0.045);
-  --glass-border: rgba(255, 226, 190, 0.16);
-  --glass-border-strong: rgba(255, 226, 190, 0.28);
-  --glass-highlight: rgba(255, 240, 215, 0.35);
-  --glass-shadow: 0 8px 26px rgba(30, 16, 6, 0.45);
-  --glass-inset: inset 0 1px 0 rgba(255, 240, 215, 0.25);
-  --blur: blur(22px) saturate(150%);
-  --blur-strong: blur(32px) saturate(170%);
-  --text: #f5ead9;
-  --text-dim: rgba(245, 234, 217, 0.58);
-  --accent: #d08a3c;
-  --accent-2: #b4562f;
-  --accent-grad: linear-gradient(135deg, #d08a3c 0%, #b4562f 100%);
-  --accent-glow: 0 0 18px rgba(208, 138, 60, 0.40);
-  --app-base: #1d1610;
-  --app-bg:
-    radial-gradient(65% 55% at 10% -8%, rgba(190, 110, 40, 0.35), transparent 60%),
-    radial-gradient(58% 50% at 96% 10%, rgba(150, 60, 40, 0.28), transparent 58%),
-    linear-gradient(150deg, #17110b 0%, #241a10 55%, #140f0a 100%);
-
-  --ink: 255 236 210;
-  --accent-rgb: 208 138 60;
-  --key-rgb: 74 58 44;
-  --util-rgb: 118 94 70;
-  --on-accent: #ffffff;
-  --util-text: #f5ead9;
+/* Океан */
+:root[data-theme="ocean-glass"] {
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-bg-strong: rgba(255, 255, 255, 0.098);
+  --glass-bg-soft: rgba(255, 255, 255, 0.042);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.288);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 0.9em 2.4em rgba(0, 0, 0, 0.5);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --blur: blur(18px) saturate(140%);
+  --blur-strong: blur(27px) saturate(160%);
+  --text: #e8f7ff;
+  --text-dim: #bac9d1;
+  --accent: #38bdf8;
+  --accent-2: #3863f8;
+  --accent-grad: #38bdf8;
+  --accent-glow: 0 0 14px rgba(56, 189, 248, 0.35);
+  --accent-text: #030b10;
+  --selection: #225974;
+  --selection-text: #e8f7ff;
+  --danger: #f4b1b5;
+  --success: #64d8a7;
+  --app-base: #061520;
+  --app-bg: radial-gradient(75% 85% at 0% 0%, rgba(0, 198, 255, 0.3), transparent 70%), radial-gradient(75% 85% at 100% 100%, rgba(0, 87, 255, 0.35), transparent 70%), linear-gradient(140deg, #061520 0%, #061520 55%, #061520 100%);
+  --radius: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --ink: 255 255 255;
+  --accent-rgb: 56 189 248;
+  --on-accent: #030b10;
+  --glass-sat: 140%;
+  --menu-bg: #172530;
+  --code-bg: rgba(3, 11, 16, 0.6);
+  --code-gutter: #bac9d1;
+  --code-text: #e8f7ff;
+  --code-cursor: #e8f7ff;
+  --code-select: rgba(56, 189, 248, 0.35);
+  --code-active: rgba(255, 255, 255, 0.05);
+  --code-keyword: #c792ea;
+  --code-string: #c3e88d;
+  --code-number: #f78c6c;
+  --code-comment: #a3abbd;
+  --code-def: #82aaff;
+  --code-type: #ffcb6b;
+  --code-builtin: #89ddff;
+  --code-atom: #f78c6c;
+  --code-meta: #ffcb6b;
+  --code-op: #89ddff;
+  --term-out: #e8f7ff;
+  --term-err: #ff8a80;
+  --term-warn: #ffcb6b;
+  --term-info: #5fd3b8;
+  --term-in: #e6db74;
+  --err-line: rgba(244, 177, 181, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
 }
+/* Хлопок */
+:root[data-theme="cotton"] {
+  --glass-bg: #fcfcfc;
+  --glass-bg-strong: rgba(255, 255, 255, 0.75);
+  --glass-bg-soft: #fcfcfc;
+  --glass-border: #d2d2d2;
+  --glass-border-strong: #d2d2d2;
+  --glass-highlight: rgba(255, 255, 255, 0.8);
+  --glass-shadow: 0 0.7em 2em rgba(30, 40, 70, 0.16);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --blur: none;
+  --blur-strong: none;
+  --text: #1c1c1c;
+  --text-dim: #6d6d6d;
+  --accent: #2b2b2b;
+  --accent-2: #2b2b2b;
+  --accent-grad: #2b2b2b;
+  --accent-glow: none;
+  --accent-text: #ffffff;
+  --selection: #cecece;
+  --selection-text: #1c1c1c;
+  --danger: #c62f2f;
+  --success: #17804a;
+  --app-base: #f7f7f7;
+  --app-bg: none;
+  --radius: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --ink: 28 28 28;
+  --accent-rgb: 43 43 43;
+  --on-accent: #ffffff;
+  --glass-sat: 100%;
+  --menu-bg: #fcfcfc;
+  --code-bg: rgba(255, 255, 255, 0.85);
+  --code-gutter: #606060;
+  --code-text: #1c1c1c;
+  --code-cursor: #1c1c1c;
+  --code-select: rgba(43, 43, 43, 0.25);
+  --code-active: rgba(0, 0, 0, 0.05);
+  --code-keyword: #8b2fc9;
+  --code-string: #296e2c;
+  --code-number: #ab390b;
+  --code-comment: #5a606c;
+  --code-def: #1d4ed8;
+  --code-type: #875206;
+  --code-builtin: #0c667f;
+  --code-atom: #ab390b;
+  --code-meta: #875206;
+  --code-op: #0c667f;
+  --term-out: #1c1c1c;
+  --term-err: #b62525;
+  --term-warn: #875206;
+  --term-info: #0e6d65;
+  --term-in: #775a00;
+  --err-line: rgba(198, 47, 47, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
+}
+/* MechtaFork тёмная - подача brand */
+:root[data-theme="brand-dark"] {
+  --glass-bg: #15252a;
+  --glass-bg-strong: rgba(255, 255, 255, 0.06);
+  --glass-bg-soft: #15252a;
+  --glass-border: #25393f;
+  --glass-border-strong: #25393f;
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 0.9em 2.4em rgba(0, 0, 0, 0.5);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --blur: none;
+  --blur-strong: none;
+  --text: #e9efe8;
+  --text-dim: #959e9d;
+  --accent: #f2a93b;
+  --accent-2: #5fd3c6;
+  --accent-grad: linear-gradient(135deg, #f2a93b 0%, #5fd3c6 100%);
+  --accent-glow: 0 0 14px rgba(242, 169, 59, 0.35);
+  --accent-text: #1d1406;
+  --selection: #605230;
+  --selection-text: #e9efe8;
+  --danger: #ff6b6b;
+  --success: #3fcf8e;
+  --app-base: #0f1a1c;
+  --app-bg: radial-gradient(60% 70% at 100% 0%, rgba(242, 169, 59, 0.16), transparent 70%), radial-gradient(55% 60% at 0% 100%, rgba(95, 211, 198, 0.12), transparent 70%), linear-gradient(160deg, #0f1a1c, #13211f);
+  --radius: 10px;
+  --font: Onest, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --ink: 255 255 255;
+  --accent-rgb: 242 169 59;
+  --on-accent: #1d1406;
+  --glass-sat: 100%;
+  --menu-bg: #15252a;
+  --code-bg: rgba(8, 13, 14, 0.6);
+  --code-gutter: #959e9d;
+  --code-text: #e9efe8;
+  --code-cursor: #e9efe8;
+  --code-select: rgba(242, 169, 59, 0.35);
+  --code-active: rgba(255, 255, 255, 0.05);
+  --code-keyword: #c792ea;
+  --code-string: #c3e88d;
+  --code-number: #f78c6c;
+  --code-comment: #8e98ae;
+  --code-def: #82aaff;
+  --code-type: #ffcb6b;
+  --code-builtin: #89ddff;
+  --code-atom: #f78c6c;
+  --code-meta: #ffcb6b;
+  --code-op: #89ddff;
+  --term-out: #e9efe8;
+  --term-err: #ff8a80;
+  --term-warn: #ffcb6b;
+  --term-info: #5fd3b8;
+  --term-in: #e6db74;
+  --err-line: rgba(255, 107, 107, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
+}
+/* Зимняя ночь - подача winter */
+:root[data-theme="winter-night"] {
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(255, 255, 255, 0.112);
+  --glass-bg-soft: rgba(255, 255, 255, 0.048);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.288);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 0.9em 2.4em rgba(0, 0, 0, 0.5);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --blur: blur(24px) saturate(140%);
+  --blur-strong: blur(36px) saturate(160%);
+  --text: #f6fbff;
+  --text-dim: #dce1e6;
+  --accent: #8fdcff;
+  --accent-2: #8fa8ff;
+  --accent-grad: linear-gradient(135deg, #8fdcff 0%, #8fa8ff 100%);
+  --accent-glow: 0 0 14px rgba(143, 220, 255, 0.35);
+  --accent-text: #050b13;
+  --selection: #44667b;
+  --selection-text: #eef7ff;
+  --danger: #f6b7bb;
+  --success: #70daae;
+  --app-base: #0a1626;
+  --app-bg: radial-gradient(75% 85% at 10% 0%, rgba(58, 160, 255, 0.35), transparent 70%), radial-gradient(75% 85% at 90% 100%, rgba(159, 232, 255, 0.22), transparent 70%), radial-gradient(75% 85% at 60% -10%, rgba(184, 166, 255, 0.18), transparent 70%), linear-gradient(140deg, #0a1626 0%, #0a1626 55%, #0a1626 100%);
+  --radius: 10px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --ink: 255 255 255;
+  --accent-rgb: 143 220 255;
+  --on-accent: #050b13;
+  --glass-sat: 140%;
+  --menu-bg: #1e2937;
+  --code-bg: rgba(5, 11, 19, 0.6);
+  --code-gutter: #dce1e6;
+  --code-text: #f6fbff;
+  --code-cursor: #f6fbff;
+  --code-select: rgba(143, 220, 255, 0.35);
+  --code-active: rgba(255, 255, 255, 0.05);
+  --code-keyword: #d0a3ed;
+  --code-string: #c3e88d;
+  --code-number: #f89a7e;
+  --code-comment: #adb4c4;
+  --code-def: #91b4ff;
+  --code-type: #ffcb6b;
+  --code-builtin: #89ddff;
+  --code-atom: #f89a7e;
+  --code-meta: #ffcb6b;
+  --code-op: #89ddff;
+  --term-out: #f6fbff;
+  --term-err: #ff988f;
+  --term-warn: #ffcb6b;
+  --term-info: #5fd3b8;
+  --term-in: #e6db74;
+  --err-line: rgba(246, 183, 187, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
+}
+/* OLED-чёрная */
+:root[data-theme="oled"] {
+  --glass-bg: #0b0b0b;
+  --glass-bg-strong: rgba(255, 255, 255, 0.07);
+  --glass-bg-soft: #0b0b0b;
+  --glass-border: #2a2a2a;
+  --glass-border-strong: #2a2a2a;
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow: none;
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --blur: none;
+  --blur-strong: none;
+  --text: #f2f2f2;
+  --text-dim: #7f7f7f;
+  --accent: #3d8bff;
+  --accent-2: #4a3dff;
+  --accent-grad: #3d8bff;
+  --accent-glow: none;
+  --accent-text: #000000;
+  --selection: #1c375e;
+  --selection-text: #f2f2f2;
+  --danger: #ff6b6b;
+  --success: #3fcf8e;
+  --app-base: #000000;
+  --app-bg: none;
+  --radius: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --ink: 255 255 255;
+  --accent-rgb: 61 139 255;
+  --on-accent: #000000;
+  --glass-sat: 100%;
+  --menu-bg: #0b0b0b;
+  --code-bg: rgba(0, 0, 0, 0.6);
+  --code-gutter: #848484;
+  --code-text: #f2f2f2;
+  --code-cursor: #f2f2f2;
+  --code-select: rgba(61, 139, 255, 0.35);
+  --code-active: rgba(255, 255, 255, 0.05);
+  --code-keyword: #c792ea;
+  --code-string: #c3e88d;
+  --code-number: #f78c6c;
+  --code-comment: #7f8aa3;
+  --code-def: #82aaff;
+  --code-type: #ffcb6b;
+  --code-builtin: #89ddff;
+  --code-atom: #f78c6c;
+  --code-meta: #ffcb6b;
+  --code-op: #89ddff;
+  --term-out: #f2f2f2;
+  --term-err: #ff8a80;
+  --term-warn: #ffcb6b;
+  --term-info: #5fd3b8;
+  --term-in: #e6db74;
+  --err-line: rgba(255, 107, 107, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
+}
+/* Терминал: янтарь - подача crt */
+:root[data-theme="term-amber"] {
+  --glass-bg: #1d150b;
+  --glass-bg-strong: rgba(255, 255, 255, 0.07);
+  --glass-bg-soft: #1d150b;
+  --glass-border: #383129;
+  --glass-border-strong: #383129;
+  --glass-highlight: transparent;
+  --glass-shadow: 0 0.9em 2.4em rgba(0, 0, 0, 0.5);
+  --glass-inset: none;
+  --blur: none;
+  --blur-strong: none;
+  --text: #ffb84d;
+  --text-dim: #b78f54;
+  --accent: #ffb000;
+  --accent-2: #d7ff00;
+  --accent-grad: #ffb000;
+  --accent-glow: none;
+  --accent-text: #090500;
+  --selection: #ffb000;
+  --selection-text: #120a00;
+  --danger: #ff6b6b;
+  --success: #3fcf8e;
+  --app-base: #120a00;
+  --app-bg: none;
+  --radius: 0px;
+  --font: "Cascadia Mono", Consolas, "Courier New", monospace;
+  --ink: 255 255 255;
+  --accent-rgb: 255 176 0;
+  --on-accent: #090500;
+  --glass-sat: 100%;
+  --menu-bg: #1d150b;
+  --code-bg: rgba(9, 5, 0, 0.6);
+  --code-gutter: #b78f54;
+  --code-text: #ffb84d;
+  --code-cursor: #ffb84d;
+  --code-select: rgba(255, 176, 0, 0.35);
+  --code-active: rgba(255, 255, 255, 0.05);
+  --code-keyword: #ffb000;
+  --code-string: #ffb84d;
+  --code-number: #ffb84d;
+  --code-comment: #b78f54;
+  --code-def: #ffb000;
+  --code-type: #ffb84d;
+  --code-builtin: #ffb84d;
+  --code-atom: #ffb84d;
+  --code-meta: #ffb84d;
+  --code-op: #ffb000;
+  --term-out: #ffb84d;
+  --term-err: #ff6b6b;
+  --term-warn: #ffb000;
+  --term-info: #ffb000;
+  --term-in: #ffb84d;
+  --err-line: rgba(255, 107, 107, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
+}
+/* Макинтош 84 - подача mac84 */
+:root[data-theme="mac84"] {
+  --glass-bg: #ffffff;
+  --glass-bg-strong: #ffffff;
+  --glass-bg-soft: #ffffff;
+  --glass-border: #000000;
+  --glass-border-strong: #000000;
+  --glass-highlight: transparent;
+  --glass-shadow: 0.3em 0.3em 0 #000000;
+  --glass-inset: none;
+  --blur: none;
+  --blur-strong: none;
+  --text: #000000;
+  --text-dim: #3a3a3a;
+  --accent: #000000;
+  --accent-2: #000000;
+  --accent-grad: #000000;
+  --accent-glow: none;
+  --accent-text: #ffffff;
+  --selection: #000000;
+  --selection-text: #ffffff;
+  --danger: #9a1010;
+  --success: #1d5e2c;
+  --app-base: #ffffff;
+  --app-bg: none;
+  --radius: 0px;
+  --font: "Lucida Sans Unicode", "Lucida Grande", Tahoma, sans-serif;
+  --ink: 0 0 0;
+  --accent-rgb: 0 0 0;
+  --on-accent: #ffffff;
+  --glass-sat: 100%;
+  --menu-bg: #ffffff;
+  --code-bg: #ffffff;
+  --code-gutter: #3a3a3a;
+  --code-text: #000000;
+  --code-cursor: #000000;
+  --code-select: rgba(0, 0, 0, 0.25);
+  --code-active: rgba(0, 0, 0, 0.05);
+  --code-keyword: #000000;
+  --code-string: #000000;
+  --code-number: #000000;
+  --code-comment: #555555;
+  --code-def: #000000;
+  --code-type: #000000;
+  --code-builtin: #000000;
+  --code-atom: #000000;
+  --code-meta: #000000;
+  --code-op: #000000;
+  --term-out: #000000;
+  --term-err: #000000;
+  --term-warn: #000000;
+  --term-info: #000000;
+  --term-in: #000000;
+  --err-line: rgba(154, 16, 16, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
+}
+/* Ретро 95 - подача win95 */
+:root[data-theme="retro95"] {
+  --glass-bg: #c0c0c0;
+  --glass-bg-strong: #ffffff;
+  --glass-bg-soft: #c0c0c0;
+  --glass-border: #808080;
+  --glass-border-strong: #808080;
+  --glass-highlight: transparent;
+  --glass-shadow: 0.3em 0.3em 0 rgba(0, 0, 0, 0.35);
+  --glass-inset: none;
+  --blur: none;
+  --blur-strong: none;
+  --text: #000000;
+  --text-dim: #404040;
+  --accent: #000080;
+  --accent-2: #800000;
+  --accent-grad: #000080;
+  --accent-glow: none;
+  --accent-text: #ffffff;
+  --selection: #000080;
+  --selection-text: #ffffff;
+  --danger: #a00000;
+  --success: #005c00;
+  --app-base: #c0c0c0;
+  --app-bg: none;
+  --radius: 0px;
+  --font: Tahoma, "Microsoft Sans Serif", "MS Sans Serif", sans-serif;
+  --ink: 0 0 0;
+  --accent-rgb: 0 0 128;
+  --on-accent: #ffffff;
+  --glass-sat: 100%;
+  --menu-bg: #c0c0c0;
+  --code-bg: #ffffff;
+  --code-gutter: #404040;
+  --code-text: #000000;
+  --code-cursor: #000000;
+  --code-select: rgba(0, 0, 128, 0.25);
+  --code-active: rgba(0, 0, 0, 0.05);
+  --code-keyword: #852dc1;
+  --code-string: #27692a;
+  --code-number: #a3370a;
+  --code-comment: #565b66;
+  --code-def: #1d4ed8;
+  --code-type: #814e06;
+  --code-builtin: #0c6179;
+  --code-atom: #a3370a;
+  --code-meta: #814e06;
+  --code-op: #0c6179;
+  --term-out: #000000;
+  --term-err: #ae2323;
+  --term-warn: #814e06;
+  --term-info: #0d6861;
+  --term-in: #725600;
+  --err-line: rgba(160, 0, 0, 0.18);
+  --warn-line: rgba(202, 138, 4, 0.16);
+}
+/* themes-10:css:end */
+
+/*
+  Эффекты тем: снег и иней «Зимней ночи», неподвижные строки развёртки «Терминала». Слой #fx-layer - первый
+  ребёнок body, мышь проходит насквозь, раскладку не трогает. Над полем текста и подсветкой токенов его нет никогда
+  (дыры clip-path, app.js refreshFx). Выключатель - пункт «Эффекты» в меню темы (html.no-fx).
+  Бегущей полосы нет: Алексей 11.12 «в режиме терминала волна идет сверху постоянно - все такие элементы вырезай».
+*/
+:root { --fx-frost: rgba(220, 240, 255, 0.10); --fx-scan-line: rgba(0, 0, 0, 0.14); }
+#fx-layer { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; display: none; }
+#fx-layer.fx-snow, #fx-layer.fx-frost { z-index: 0; }
+#fx-layer.fx-snow, #fx-layer.fx-scan, #fx-layer.fx-frost { display: block; }
+#fx-layer.fx-frost { background:
+    radial-gradient(120% 90% at 0% 100%, var(--fx-frost), transparent 38%),
+    radial-gradient(110% 80% at 100% 100%, var(--fx-frost), transparent 34%),
+    radial-gradient(60% 40% at 0% 0%, var(--fx-frost), transparent 40%); }
+#fx-layer.fx-snow::before, #fx-layer.fx-snow::after { content: ""; position: absolute; inset: -30% 0 0; }
+#fx-layer.fx-snow::before {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.85) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.7) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 45% 85%, rgba(255, 255, 255, 0.8) 0 2.4px, transparent 3px);
+  background-size: 110px 110px, 150px 150px, 185px 185px;
+  animation: hub-snow-a 14s linear infinite; }
+#fx-layer.fx-snow::after { opacity: 0.7;
+  background-image:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.8) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.7) 0 1.7px, transparent 2.3px),
+    radial-gradient(circle at 55% 40%, rgba(255, 255, 255, 0.75) 0 1.1px, transparent 1.6px);
+  background-size: 85px 85px, 135px 135px, 210px 210px;
+  animation: hub-snow-b 22s linear infinite; }
+@keyframes hub-snow-a { to { background-position: 27px 110px, -36px 150px, 18px 185px; } }
+@keyframes hub-snow-b { to { background-position: -17px 85px, 27px 135px, -34px 210px; } }
+#fx-layer.fx-scan::before { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, var(--fx-scan-line) 0 1px, transparent 1px 3px); }
+@media (prefers-reduced-motion: reduce) { #fx-layer::before, #fx-layer::after { animation: none !important; } }
+html.no-fx #fx-layer { display: none !important; }

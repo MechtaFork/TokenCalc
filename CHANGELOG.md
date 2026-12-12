@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0 - not released
+
+The look and use of a real service (task 79) and the 10 themes of Paint Pro (П-592).
+
+- A sticky top bar: brand, section links (Count, Models, Exact via API, Prices, History) that mark where you are,
+  language, a theme button with a colour swatch, help (F1).
+- A page title and a plain tagline; the text box fills its column; an empty state that says what to do and a
+  "Paste an example" link (it asks before replacing typed text).
+- Prices grouped by family with "input / answer" column heads; "Exact via API" and History stacked next to them
+  (no more three-quarters empty panels); "Clear history" only when there is something to clear.
+- 10 themes with notes and swatches in the menu, retro looks (Retro 95, Macintosh 84, Terminal) with their own
+  buttons and fonts, Winter night snow and frost, Terminal scan lines, one "Theme effects" switch; effects are
+  never over the text box and the token highlight. Old saved themes move to the nearest new one.
+- Keys: F1 help, Ctrl+O files, a skip link, a visible focus ring everywhere; 150 ms transitions, none with
+  "reduce motion"; list chevrons 22 px from the edge.
+- Readability: labels on tinted backgrounds mixed with the main text colour, readable on the brightest spot of
+  every theme background.
+- Laws: tests/web/ui.spec.cjs (18) with tools/ui-mutate.cjs (31 mutants); core theme laws and 8 new core mutants.
+
 ## 0.1.0 - 2026-11-19
 
 First version.

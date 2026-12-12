@@ -57,7 +57,9 @@ test('тема и язык переживают перезапуск прило�
   await first.app.close();
   const second = await launch(dir);
   try {
-    expect(await second.win.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
+    // старая «Светлая» переезжает в «Хлопок» (П-592) и пересохраняется
+    expect(await second.win.evaluate(() => document.documentElement.dataset.theme)).toBe('cotton');
+    expect(await second.win.evaluate(() => localStorage.getItem('tokencalc-theme'))).toBe('cotton');
     expect(await second.win.evaluate(() => document.documentElement.lang)).toBe('en');
   } finally {
     await second.app.close();

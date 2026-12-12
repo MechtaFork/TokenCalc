@@ -211,9 +211,10 @@ test('exact counts from the API replace the estimate (mocked servers)', async ({
   await expect(page.locator('#exact-status')).toContainText('сброшены');
 });
 
-test('themes: five themes, the choice survives a reload, text is readable in every theme', async ({ page }) => {
+test('themes: ten themes, the choice survives a reload, main text is readable on the base of every theme', async ({ page }) => {
   await open(page);
-  for (const id of ['formal', 'light', 'night', 'warm', 'glass']) {
+  await expect(page.locator('#theme-menu [data-theme]')).toHaveCount(10);
+  for (const id of ['sunset', 'ocean-glass', 'cotton', 'brand-dark', 'winter-night', 'oled', 'term-amber', 'mac84', 'retro95', 'emerald-glass']) {
     await page.click('#btn-theme');
     await page.click(`#theme-menu [data-theme="${id}"]`);
     const ratio = await page.evaluate(() => {
@@ -236,9 +237,9 @@ test('themes: five themes, the choice survives a reload, text is readable in eve
     expect(ratio).toBeGreaterThan(7);
   }
   await page.click('#btn-theme');
-  await page.click('#theme-menu [data-theme="light"]');
+  await page.click('#theme-menu [data-theme="cotton"]');
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'cotton');
 });
 
 test('languages: every labelled element has text in both languages', async ({ page }) => {
@@ -354,9 +355,9 @@ test('arrows have air: list chevrons 10+ px from the edge and the text, number f
       const arrowLeft = w.right - right - parseFloat(after.width) * 1.42; // rotated 45 degrees
       return { appearance: getComputedStyle(s).appearance, padRight: parseFloat(getComputedStyle(s).paddingRight), right, textEnd: r.right - parseFloat(getComputedStyle(s).paddingRight), arrowLeft, wrapClass: wrap.className };
     }, id);
-    expect(m.wrapClass).toBe('select-wrap');
+    expect(m.wrapClass).toBe('sel-wrap');
     expect(m.appearance).toBe('none');
-    expect(m.right).toBeGreaterThanOrEqual(10);
+    expect(m.right).toBeGreaterThanOrEqual(20); // Алексей 12.12: «везде об этом прошу» - 20 px от края
     expect(m.arrowLeft - m.textEnd).toBeGreaterThanOrEqual(8);
   }
   const spin = await page.locator('input[type="number"]').evaluateAll((els) => els.map((e) => getComputedStyle(e).appearance));
