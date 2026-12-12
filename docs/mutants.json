@@ -1,6 +1,6 @@
 {
-  "killed": 37,
-  "total": 37,
+  "killed": 38,
+  "total": 38,
   "results": [
     {
       "name": "claude-patch-size",
@@ -116,6 +116,10 @@
     },
     {
       "name": "theme-proto",
+      "status": "killed"
+    },
+    {
+      "name": "theme-default-emerald",
       "status": "killed"
     },
     {

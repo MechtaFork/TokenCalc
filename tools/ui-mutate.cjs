@@ -16,6 +16,9 @@ const READ = 'every label is readable', PHONE = 'phone 360', ARROW = 'list chevr
 
 // [имя, файл, было, стало, законы (подстрока -g)]
 const MUTANTS = [
+  ['пустое состояние: приглушённый текст на подложке акцента', S, '.empty p { margin: 4px 0 0; font-size: 13.5px; color: color-mix(in srgb, var(--text-dim) 50%, var(--text)); }', '.empty p { margin: 4px 0 0; font-size: 13.5px; color: var(--text-dim); }', 'our own dropdown'],
+  ['свой список: Esc не закрывает', 'ui/select-ui.js', "if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }", '', 'our own dropdown'],
+  ['свой список: вылезает за правый край', 'ui/select-ui.js', 'const left = Math.min(Math.max(MARGIN, r.left), Math.max(MARGIN, vw - MARGIN - w));', 'const left = r.left + 400;', 'our own dropdown'],
   // П-696: золотая середина 13-15 px - ловятся и 12 px (близко), и 17 px (далеко)
   ['галочка у края (12 px)', S, 'content: ""; position: absolute; right: 16px;', 'content: ""; position: absolute; right: 13.9px;', ARROW],
   ['галочка далеко (17 px)', S, 'content: ""; position: absolute; right: 16px;', 'content: ""; position: absolute; right: 18.9px;', ARROW],

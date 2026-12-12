@@ -314,3 +314,52 @@ test('an old saved theme moves to the nearest new one at once and is saved; the 
   await expect(page.locator('#btn-theme')).toBeFocused();
   await expect(page.locator('#theme-name')).toHaveText('Закат');
 });
+
+// Свой выпадающий список (П-697, Алексей 12.12: системная простыня Chromium некрасивая; компонент - копия Хаба web/ui/select-ui.*):
+// открытый список моделей читается во всех 10 темах, группы - подписями, текущая с ✓, панель внутри окна; клавиатура
+// (стрелка открывает, End, Enter - значение и change, Esc закрывает), мышью - пункт ставит модель; на телефоне 360 - внутри окна.
+test('our own dropdown: readable in every theme, keyboard and mouse, stays inside the window (П-697)', async ({ page }) => {
+  await open(page);
+  const bad = [];
+  for (const th of THEMES) {
+    await setTheme(page, th);
+    await page.click('#model');
+    await page.waitForTimeout(200);
+    const info = await page.evaluate(() => {
+      const p = document.querySelector('.sel-pop');
+      if (!p) return null;
+      const r = p.getBoundingClientRect();
+      return { in: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5,
+        n: p.querySelectorAll('.sel-opt').length, groups: p.querySelectorAll('.sel-group').length,
+        checks: [...p.querySelectorAll('.sel-check')].filter((c) => c.textContent === '✓').length,
+        opts: document.querySelectorAll('#model option').length };
+    });
+    if (!info) { bad.push(th + ': список не открылся'); continue; }
+    if (!info.in) bad.push(th + ': панель за окном');
+    if (info.n !== info.opts) bad.push(`${th}: пунктов ${info.n} из ${info.opts}`);
+    if (info.checks !== 1) bad.push(`${th}: отметок ${info.checks}`);
+    for (const b of await audit(page)) bad.push(`${th}: ${b}`);
+    await page.keyboard.press('Escape');
+    if (await page.locator('.sel-pop').count()) bad.push(th + ': Esc не закрыл');
+  }
+  expect(bad).toEqual([]);
+  // клавиатура
+  await page.evaluate(() => { const m = document.getElementById('model'); m.selectedIndex = 0; window.__changed = null; m.addEventListener('change', () => { window.__changed = m.value; }); });
+  await page.focus('#model');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.sel-pop')).toHaveCount(1);
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  const last = await page.evaluate(() => { const o = [...document.getElementById('model').options].filter((x) => !x.disabled); return o[o.length - 1].value; });
+  expect(await page.evaluate(() => window.__changed)).toBe(last);
+  await expect(page.locator('.sel-pop')).toHaveCount(0);
+  // мышью и на телефоне
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.click('#model');
+  const r = await page.evaluate(() => { const p = document.querySelector('.sel-pop').getBoundingClientRect(); return [p.left, p.right, p.top, p.bottom, innerWidth, innerHeight]; });
+  expect(r[0]).toBeGreaterThanOrEqual(-0.5);
+  expect(r[1]).toBeLessThanOrEqual(r[4] + 0.5);
+  expect(r[3]).toBeLessThanOrEqual(r[5] + 0.5);
+  await page.locator('.sel-pop .sel-opt').first().click();
+  expect(await page.inputValue('#model')).toBe(await page.evaluate(() => [...document.getElementById('model').options].find((x) => !x.disabled).value));
+});
