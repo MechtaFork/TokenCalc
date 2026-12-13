@@ -220,6 +220,8 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; marg
 .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--glass-border); white-space: nowrap; }
 .badge.ok { color: var(--ok-ink); border-color: color-mix(in srgb, var(--success) 50%, transparent); }
 .badge.est { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+/* на подложке выбранной строки (тот же акцент) - ближе к цвету текста: в «Закате» было 3,9:1 */
+#compare tr.sel .badge.est { color: color-mix(in srgb, var(--accent) 22%, var(--text)); }
 .badge.warn { color: var(--warn-ink); border-color: rgb(224 160 48 / 0.5); }
 .badge.mini { margin-left: 8px; font-size: 11px; padding: 0 7px; }
 .parts { color: var(--text-dim); font-size: 13px; }

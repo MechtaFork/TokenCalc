@@ -53,6 +53,9 @@ const MUTANTS = [
   ['подвал 95-го нечитаем', P, 'html[data-style="win95"] .foot { color: #ffffff; }', '', READ],
   ['меню темы без пояснений', A, "txt.append(el('span', 'mi-name', lab.name), el('span', 'mi-note', lab.note));", "txt.append(el('span', 'mi-name', lab.name), el('span', 'mi-note', ''));", OLD],
   // 0.2.0 (tests/web/volume.spec.cjs)
+  ['шапка: у конца страницы нажатый раздел не в счёт', A, 'if (c && c.top >= 0 && c.top < window.innerHeight) cur = clicked;', 'if (false) cur = clicked;', NAV],
+  ['значок точности в выделенной строке Ретро 95', P, 'html[data-style="win95"] #compare tbody tr.sel .badge,', 'html[data-style="none"] #compare tbody tr.sel .badge,', READ],
+  ['значок точности на подложке выбора', S, '#compare tr.sel .badge.est { color: color-mix(in srgb, var(--accent) 22%, var(--text)); }', '', READ],
   ['0.2.0: строки «в день/в месяц» не прячутся', A, '$(\'c-vol\').hidden = !vol;', '$(\'c-vol\').hidden = false;', '0.2.0 volume: a day'],
   ['0.2.0: колонка «В месяц» всегда', A, "$('compare').classList.toggle('with-month', S.perDay > 1);", "$('compare').classList.toggle('with-month', true);", '0.2.0 volume: a day'],
   ['0.2.0: пустое поле сбрасывает', A, '    if (n < 1) return; // пустое поле посреди набора - не сбрасывать\n', '', '0.2.0 volume: a half'],

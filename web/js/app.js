@@ -1146,6 +1146,9 @@ let fxQueued = false;
 function wireNav() {
   const links = [...document.querySelectorAll('#nav a')];
   const secs = links.map((a) => document.querySelector(a.getAttribute('href')));
+  // раздел, на который нажали в шапке: у конца страницы разделы стоят рядами (API и История слева, Цены справа),
+  // и «последний видимый» отметил бы Историю вместо нажатых Цен
+  let clicked = -1;
   const mark = () => {
     const top = $('topbar').getBoundingClientRect().bottom + 24;
     let cur = 0;
@@ -1155,13 +1158,17 @@ function wireNav() {
     // долистали до конца - последний раздел, даже если он короче экрана
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
       const vis = secs.map((sec, i) => [sec, i]).filter(([sec]) => sec && sec.getBoundingClientRect().top < window.innerHeight);
-      if (vis.length) cur = Math.max(cur, vis[vis.length - 1][1]);
+      const c = clicked >= 0 && secs[clicked] && secs[clicked].getBoundingClientRect();
+      if (c && c.top >= 0 && c.top < window.innerHeight) cur = clicked;
+      else if (vis.length) cur = Math.max(cur, vis[vis.length - 1][1]);
     }
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   };
   window.addEventListener('scroll', mark, { passive: true });
   window.addEventListener('resize', mark);
-  for (const a of links) a.addEventListener('click', () => setTimeout(mark, 0));
+  links.forEach((a, i) => a.addEventListener('click', () => { clicked = i; setTimeout(mark, 0); }));
+  // своя прокрутка колесом или клавишами - нажатие больше не в счёт
+  for (const ev of ['wheel', 'keydown', 'touchmove']) window.addEventListener(ev, () => { clicked = -1; }, { passive: true });
   mark();
 }
 

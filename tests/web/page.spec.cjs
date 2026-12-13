@@ -52,7 +52,7 @@ test('loads without errors and counts typed text; GPT is exact, Claude is the me
 
 test('nothing goes to the network until a button asks for it', async ({ page }) => {
   const outside = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1:4181/')) outside.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith(`http://127.0.0.1:${process.env.TC_PORT || 4181}/`)) outside.push(r.url()); });
   await open(page);
   await typeText(page, 'Секретный текст, который никуда не уходит. '.repeat(20));
   await page.setInputFiles('#pick-images', { name: 'a.png', mimeType: 'image/png', buffer: png(64, 48) });
