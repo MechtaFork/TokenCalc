@@ -8,10 +8,11 @@ const REPLACEMENT = String.fromCharCode(0xfffd);
  * @param ids     token ids
  * @param decode  (ids[]) => string
  * @param limit   at most this many pieces (the rest is reported as `more`)
- * @returns {{pieces: string[], more: number}}
+ * @returns {{pieces: string[], ids: number[][], more: number}}  ids[i] - the token ids of pieces[i]
  */
 export function tokenPieces(ids, decode, limit = 4000) {
   const pieces = [];
+  const groups = [];
   let pending = [];
   let used = 0;
   for (let i = 0; i < ids.length; i++) {
@@ -20,15 +21,17 @@ export function tokenPieces(ids, decode, limit = 4000) {
     const s = decode(pending);
     if (!s.includes(REPLACEMENT) || pending.length >= 4) {
       pieces.push(s);
+      groups.push(pending);
       used += pending.length;
       pending = [];
     }
   }
   if (pending.length && pieces.length < limit) {
     pieces.push(decode(pending));
+    groups.push(pending);
     used += pending.length;
   }
-  return { pieces, more: Math.max(0, ids.length - used) };
+  return { pieces, ids: groups, more: Math.max(0, ids.length - used) };
 }
 
 /** Pieces of a text when the page has no tokenizer for it: words and spaces, marked rough. */

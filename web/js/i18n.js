@@ -40,6 +40,19 @@ export const STR = {
     model: 'Модель',
     outputTokens: 'Ответ модели, токенов',
     cached: 'Повторный запрос: вход из кэша',
+    batch: 'Пакетом через Batch API: вдвое дешевле, ответ до 24 ч',
+    perDay: 'Запросов в день',
+    costDay: 'В день',
+    costMonth: 'В месяц (30 дней)',
+    colMonth: 'В месяц',
+    copyTable: 'Копировать',
+    saveCsv: 'Скачать CSV',
+    copied: 'Таблица скопирована - вставь в Excel или Google Таблицы.',
+    copyFail: 'Не удалось скопировать: браузер не дал доступ к буферу.',
+    hlIds: 'Номера токенов',
+    priceJan: 'Вводная цена до 31.12.2026, с 01.01.2027 вдвое выше.',
+    legacy: 'Модели нет в текущем прайсе Google - цена на 15.11.2026.',
+    batchNote: 'Цена пакетом (Batch API): -50 % на вход и ответ.',
     costIn: 'Вход',
     costOut: 'Ответ',
     costTotal: 'Всего за запрос',
@@ -78,7 +91,6 @@ export const STR = {
     notFits: 'Не влезет в окно {ctx}: лишних {over}',
     longRate: 'Вход больше {n} токенов - весь запрос по цене длинного контекста.',
     noPrice: 'Цены нет: открытая модель, считай по своему хостингу.',
-    priceDec: 'Вводная цена до 30.11.2026, с 01.12 вдвое выше.',
     imageNote: 'Правило картинок для этой модели не опубликовано - взято как у GPT-6 Astra.',
     unsupported: 'Не принимает картинки и страницы PDF как картинки: {n} шт. не посчитано.',
     tooMany: 'Картинка больше 30 000 патчей - OpenAI её отклонит.',
@@ -169,6 +181,19 @@ export const STR = {
     model: 'Model',
     outputTokens: 'Model answer, tokens',
     cached: 'Repeated request: input from the cache',
+    batch: 'As a batch (Batch API): half price, answer within 24 h',
+    perDay: 'Requests a day',
+    costDay: 'Per day',
+    costMonth: 'Per month (30 days)',
+    colMonth: 'Per month',
+    copyTable: 'Copy',
+    saveCsv: 'Download CSV',
+    copied: 'Table copied - paste it into Excel or Google Sheets.',
+    copyFail: 'Could not copy: the browser gave no access to the clipboard.',
+    hlIds: 'Token ids',
+    priceJan: 'Introductory price until 31.12.2026, twice as much from 01.01.2027.',
+    legacy: 'The model is no longer on Google\'s price list - price as of 15.11.2026.',
+    batchNote: 'Batch API price: -50 % on input and answer.',
     costIn: 'Input',
     costOut: 'Answer',
     costTotal: 'Request total',
@@ -207,7 +232,6 @@ export const STR = {
     notFits: 'Does not fit the {ctx} window: {over} too many',
     longRate: 'Input over {n} tokens - the whole request at the long-context price.',
     noPrice: 'No price: an open model, count by your own hosting.',
-    priceDec: 'Introductory price until 30.11.2026, twice as much from 01.12.',
     imageNote: 'The picture rule of this model is not published - taken as for GPT-6 Astra.',
     unsupported: 'Takes no pictures and no PDF pages as pictures: {n} not counted.',
     tooMany: 'A picture over 30,000 patches - OpenAI will reject it.',
@@ -288,7 +312,10 @@ export function fmtUsd(lang, v) {
   if (v === null || v === undefined || !Number.isFinite(v)) return '-';
   const digits = v === 0 ? 2 : v < 0.01 ? 5 : v < 1 ? 4 : 2;
   const s = v.toFixed(digits);
-  return '$' + (lang === 'ru' ? s.replace('.', ',') : s);
+  // monthly sums run into thousands: group the whole part (1 234 567,89 / 1,234,567.89)
+  const [whole, frac] = s.split('.');
+  const g = whole.replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'ru' ? '\u00a0' : ',');
+  return '$' + g + (frac ? (lang === 'ru' ? ',' : '.') + frac : '');
 }
 
 export function fmtPct(lang, p) {

@@ -2,7 +2,10 @@
 // Prices are USD per 1M tokens, checked on PRICES_DATE (Claude: Anthropic docs; OpenAI and Gemini:
 // their official pricing pages). Every price can be changed on the page.
 
-export const PRICES_DATE = '2026-11-15';
+export const PRICES_DATE = '2026-12-13';
+
+// Batch API (Anthropic, OpenAI, Google): half price for input and output, the answer comes within 24 h.
+export const BATCH_FACTOR = 0.5;
 
 // How text is counted:
 //   'claude'     - Claude 4.7+ tokenizer, estimated from o200k (measured factor), exact with an API key;
@@ -34,8 +37,13 @@ export const MODELS = [
     image: { rule: 'claude', tier: 'standard' }, price: { in: 1, out: 5, cacheRead: 0.1 } },
 
   // ---- OpenAI ----
+  { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra', family: 'openai', text: 'o200k', ctx: 1_050_000,
+    image: { rule: 'patch', maxDim: 65535, budget: 0, mult: 1.2 }, price: { in: 8, out: 40, cacheRead: 0.4, longIn: 16, longOut: 60, longFrom: 272_000 } },
   { id: 'gpt-6-astra', name: 'GPT-6 Astra', family: 'openai', text: 'o200k', ctx: 1_050_000,
     image: { rule: 'patch', maxDim: 65535, budget: 0, mult: 1.2 }, price: { in: 10, out: 50, cacheRead: 1, longIn: 20, longOut: 75, longFrom: 272_000 } },
+  { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol', family: 'openai', text: 'o200k', ctx: 1_050_000,
+    image: { rule: 'patch', maxDim: 65535, budget: 0, mult: 1.2 }, price: { in: 2, out: 10, cacheRead: 0.1, longIn: 4, longOut: 15, longFrom: 272_000 },
+    note: 'image' },
   { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', family: 'openai', text: 'o200k', ctx: 1_050_000,
     image: { rule: 'patch', maxDim: 65535, budget: 0, mult: 1.2 }, price: { in: 2, out: 10, cacheRead: 0.1, longIn: 4, longOut: 15, longFrom: 272_000 },
     note: 'image' },
@@ -54,15 +62,16 @@ export const MODELS = [
 
   // ---- Gemini (Google) ----
   { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', family: 'gemini', text: 'gemini', ctx: 1_000_000,
-    image: { rule: 'gemini3', perImage: 1120 }, pdf: { perPage: 560 }, price: { in: 2, out: 10, cacheRead: 0.1 }, note: 'price-dec' },
-  { id: 'gemini-4-argon', name: 'Gemini 4 Argon', family: 'gemini', text: 'gemini', ctx: 1_000_000,
-    image: { rule: 'gemini3', perImage: 1120 }, pdf: { perPage: 560 }, price: { in: 2, out: 10, cacheRead: 0.1 }, note: 'price-dec' },
+    image: { rule: 'gemini3', perImage: 1120 }, pdf: { perPage: 560 }, price: { in: 4, out: 20, cacheRead: 0.2 } },
+  // Gemini 4 Argon is retired on 15.12.2026 (requests go to Carbon at Carbon rates): Neon takes its place
+  { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', text: 'gemini', ctx: 1_000_000,
+    image: { rule: 'gemini3', perImage: 1120 }, pdf: { perPage: 560 }, price: { in: 3, out: 15, cacheRead: 0.15 } },
   { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', family: 'gemini', text: 'gemini', ctx: 1_000_000,
     image: { rule: 'gemini3', perImage: 1120 }, pdf: { perPage: 560 }, price: { in: 1.5, out: 7.5, cacheRead: 0.075 } },
   { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', family: 'gemini', text: 'gemini', ctx: 1_000_000,
-    image: { rule: 'gemini3', perImage: 1120 }, pdf: { perPage: 560 }, price: { in: 0.75, out: 3.75, cacheRead: 0.075 } },
+    image: { rule: 'gemini3', perImage: 1120 }, pdf: { perPage: 560 }, price: { in: 0.75, out: 3.75, cacheRead: 0.075 }, note: 'price-jan' },
   { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', family: 'gemini', text: 'gemini', ctx: 1_000_000,
-    image: { rule: 'gemini-tiles' }, pdf: { perPage: 258 }, price: { in: 0.3, out: 2.5, cacheRead: 0.03 } },
+    image: { rule: 'gemini-tiles' }, pdf: { perPage: 258 }, price: { in: 0.3, out: 2.5, cacheRead: 0.03 }, note: 'legacy' },
 
   // ---- Open models (exact tokenizer.json from Hugging Face, no fixed price) ----
   { id: 'llama-3', name: 'Llama 3.x', family: 'open', text: 'hf', ctx: 128_000, image: { rule: 'none' }, price: null,

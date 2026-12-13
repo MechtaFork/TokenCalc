@@ -276,8 +276,9 @@ td.num .mini-bar { width: 90px; margin-left: auto; }
 .check + .row-buttons, .keyrow + .check { margin-top: 12px; }
 .grid.lower { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
 .stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 22px; margin: 12px 0 14px; align-items: start; }
-.price-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.prices { columns: 250px 2; column-gap: 22px; margin: 12px 0 14px; }
+.price-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; break-inside: avoid; margin-bottom: 16px; }
+.price-group:last-child { margin-bottom: 0; }
 .price-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 72px; gap: 6px; align-items: center; font-size: 13px; }
 .price-head { font-size: 12px; color: var(--text-dim); padding-bottom: 4px; border-bottom: 1px solid var(--glass-border); }
 .price-head span:not(.price-fam) { text-align: right; padding-right: 12px; }
@@ -337,3 +338,19 @@ td.num .mini-bar { width: 90px; margin-left: auto; }
   table { font-size: 13px; }
   .item-info { display: none; }
 }
+
+/* 0.2.0: поток запросов, Batch, выгрузка таблицы, номера токенов */
+.per-day input { flex: 0 0 132px; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--glass-border);
+  background: rgb(var(--ink) / 0.06); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.per-day input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cost div.vol { display: block; border-top: 1px dashed var(--glass-border); margin-top: 6px; padding: 5px 0 0; }
+.compare-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn.small { padding: 6px 12px; font-size: 13px; border-radius: 999px; }
+#compare .col-month { display: none; }
+#compare.with-month .col-month { display: table-cell; }
+.tk { position: relative; }
+.tk-id { display: inline-block; margin-left: 1px; padding: 0 3px; border-radius: 4px; font-size: 9.5px; line-height: 1.25;
+  vertical-align: baseline; font-family: var(--mono, ui-monospace, monospace); color: color-mix(in srgb, var(--text-dim) 55%, var(--text));
+  background: rgb(var(--ink) / 0.08); user-select: none; }
+.hl-head .check { margin-left: auto; }
+.table-msg { color: var(--ok-ink); }

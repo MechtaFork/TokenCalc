@@ -88,8 +88,9 @@ if (!app.requestSingleInstanceLock()) {
     win.focus();
   });
   app.whenReady().then(() => {
-    // The calculator needs no permissions: camera, notifications and the rest are refused (pasting with Ctrl+V needs none).
-    session.defaultSession.setPermissionRequestHandler((_wc, _permission, cb) => cb(false));
+    // The calculator needs one permission: writing the comparison table to the clipboard ("Copy").
+    // Camera, notifications, reading the clipboard and the rest are refused (pasting with Ctrl+V needs none).
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write'));
     serveWeb();
     createWindow();
   });

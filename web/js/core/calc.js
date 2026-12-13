@@ -9,6 +9,7 @@
 
 import { textTokensFromO200k, roughTokens, ESTIMATE_SPREAD } from './text.js';
 import { imageTokens } from './images.js';
+import { BATCH_FACTOR } from './models.js';
 
 // PDF pages are rasterized by the provider; 150 DPI is taken for the estimate (a point is 1/72 inch).
 export const PDF_DPI = 150;
@@ -70,8 +71,9 @@ export function countForModel(model, items) {
 }
 
 /** Price of a request in USD: input tokens (optionally read from the prompt cache) plus output tokens.
- *  Long-context rates apply to the whole request once the input passes longFrom. null when unknown. */
-export function requestCost(price, inputTokens, outputTokens = 0, { cached = false } = {}) {
+ *  Long-context rates apply to the whole request once the input passes longFrom; the Batch API halves
+ *  both sides (on top of the cache and long-context rates). null when unknown. */
+export function requestCost(price, inputTokens, outputTokens = 0, { cached = false, batch = false } = {}) {
   if (!price) return null;
   const inT = Math.max(0, inputTokens || 0);
   const outT = Math.max(0, outputTokens || 0);
@@ -79,9 +81,31 @@ export function requestCost(price, inputTokens, outputTokens = 0, { cached = fal
   let inRate = long && price.longIn !== undefined ? price.longIn : price.in;
   const outRate = long && price.longOut !== undefined ? price.longOut : price.out;
   if (cached && price.cacheRead !== undefined) inRate = long ? price.cacheRead * (inRate / price.in) : price.cacheRead;
-  const input = (inT / 1e6) * inRate;
-  const output = (outT / 1e6) * outRate;
-  return { input, output, total: input + output, long: !!long };
+  const k = batch ? BATCH_FACTOR : 1;
+  const input = (inT / 1e6) * inRate * k;
+  const output = (outT / 1e6) * outRate * k;
+  return { input, output, total: input + output, long: !!long, batch: !!batch };
+}
+
+export const DAYS_IN_MONTH = 30;
+
+/** What a stream of equal requests costs: perDay requests a day, a day and a 30-day month.
+ *  perDay is rounded down and clamped to 0..10 000 000; null when the request has no price. */
+export function volumeCost(cost, perDay) {
+  if (!cost) return null;
+  const n = clampPerDay(perDay);
+  const day = cost.total * n;
+  return { perDay: n, day, month: day * DAYS_IN_MONTH };
+}
+
+export const MAX_PER_DAY = 10_000_000;
+
+export function clampPerDay(v) {
+  // only a number or a string: a broken saved state (an object, null) must not throw
+  if (typeof v !== 'number' && typeof v !== 'string') return 0;
+  const n = Math.floor(Number(v));
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(MAX_PER_DAY, n);
 }
 
 /** Share of the context window, in percent; fits=false when input+output do not fit. */
@@ -92,7 +116,7 @@ export function contextShare(ctx, inputTokens, outputTokens = 0) {
 }
 
 /** One row per model: tokens, cost, share of the window. */
-export function compareModels(models, items, { outputTokens = 0, cached = false, exactTotals = {} } = {}) {
+export function compareModels(models, items, { outputTokens = 0, cached = false, batch = false, perDay = 1, exactTotals = {} } = {}) {
   return models.map((m) => {
     const c = countForModel(m, items);
     const exact = Number.isFinite(exactTotals[m.id]) ? exactTotals[m.id] : null;
@@ -109,11 +133,11 @@ export function compareModels(models, items, { outputTokens = 0, cached = false,
       spread: exact !== null ? 0 : c.spread,
       missingTokenizer: exact === null && c.missingTokenizer,
       unsupported: c.unsupported,
-      cost: requestCost(m.price, tokens, outputTokens, { cached }),
+      cost: requestCost(m.price, tokens, outputTokens, { cached, batch }),
       context: contextShare(m.ctx, tokens, outputTokens),
       ctx: m.ctx,
     };
-  });
+  }).map((r) => ({ ...r, volume: volumeCost(r.cost, perDay) }));
 }
 
 /** "About this many tokens in any popular model": the median of the Claude, OpenAI and Gemini
@@ -128,6 +152,8 @@ export function generalEstimate(rows) {
 export const SORTS = {
   tokens: (a, b) => a.tokens - b.tokens,
   cost: (a, b) => (a.cost ? a.cost.total : Infinity) - (b.cost ? b.cost.total : Infinity),
+  // a month of the same requests: the order of the request cost (one perDay for every row)
+  month: (a, b) => (a.volume ? a.volume.month : Infinity) - (b.volume ? b.volume.month : Infinity),
   context: (a, b) => a.context.percent - b.context.percent,
   name: (a, b) => a.name.localeCompare(b.name),
 };

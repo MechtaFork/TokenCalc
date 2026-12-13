@@ -70,6 +70,7 @@
         <div class="hl-head">
           <label for="hl-model" data-i18n="highlightModel"></label>
           <span class="sel-wrap"><select id="hl-model"></select></span>
+          <label class="check"><input type="checkbox" id="hl-ids"> <span data-i18n="hlIds"></span></label>
         </div>
         <div id="hl" class="hl" aria-live="off"></div>
         <p id="hl-note" class="hint"></p>
@@ -106,10 +107,19 @@
           <output id="out-val" for="out">1000</output>
         </div>
         <label class="check"><input type="checkbox" id="cached"> <span data-i18n="cached"></span></label>
+        <label class="check"><input type="checkbox" id="batch"> <span data-i18n="batch"></span></label>
+        <div class="out per-day">
+          <label for="per-day" data-i18n="perDay"></label>
+          <input id="per-day" type="number" min="1" max="10000000" step="1" value="1" inputmode="numeric">
+        </div>
         <div class="cost">
           <div><span data-i18n="costIn"></span><b id="c-in">-</b></div>
           <div><span data-i18n="costOut"></span><b id="c-out">-</b></div>
           <div class="total"><span data-i18n="costTotal"></span><b id="c-total">-</b></div>
+          <div class="vol" id="c-vol" hidden>
+            <div><span data-i18n="costDay"></span><b id="c-day">-</b></div>
+            <div><span data-i18n="costMonth"></span><b id="c-month">-</b></div>
+          </div>
         </div>
         <p id="m-note" class="hint"></p>
       </div>
@@ -132,7 +142,11 @@
   <section class="panel glass wide" id="sec-models" aria-labelledby="h-compare">
     <div class="compare-head">
       <h2 id="h-compare" data-i18n="compareTitle"></h2>
-      <div id="families" class="families" role="group"></div>
+      <div class="compare-tools">
+        <div id="families" class="families" role="group"></div>
+        <button id="btn-copy" class="btn small" type="button" data-i18n="copyTable"></button>
+        <button id="btn-csv" class="btn small" type="button" data-i18n="saveCsv"></button>
+      </div>
     </div>
     <div class="table-wrap">
       <table id="compare">
@@ -140,12 +154,14 @@
           <th><button type="button" data-sort="name" data-i18n="colModel"></button></th>
           <th class="num"><button type="button" data-sort="tokens" data-i18n="colTokens"></button></th>
           <th class="num"><button type="button" data-sort="cost" data-i18n="colCost"></button></th>
+          <th class="num col-month"><button type="button" data-sort="month" data-i18n="colMonth"></button></th>
           <th class="num"><button type="button" data-sort="context" data-i18n="colWindow"></button></th>
         </tr></thead>
         <tbody></tbody>
       </table>
     </div>
     <p class="hint" id="prices-date"></p>
+    <p class="hint table-msg" id="table-msg" role="status" aria-live="polite" hidden></p>
   </section>
 
   <div class="grid lower">

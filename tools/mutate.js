@@ -46,6 +46,25 @@ const MUTANTS = [
   ['fx-empty-hole', core('theme.js'), '    if (!(b.right > b.left && b.bottom > b.top)) continue;\n    const [x0', '    const [x0'],
   ['tip-image', core('tips.js'), 'if (now - small >= 200)', 'if (now - small >= 200000)'],
   ['price-override', core('models.js'), 'Number.isFinite(v) && v >= 0', 'Number.isFinite(v)'],
+  // 0.2.0: Batch, поток запросов, выгрузка, номера токенов, свежие цены (tests/core/volume.test.js)
+  ['batch-factor', path.join(root, 'web', 'js', 'core', 'models.js'), 'export const BATCH_FACTOR = 0.5;', 'export const BATCH_FACTOR = 0.6;'],
+  ['batch-output', core('calc.js'), 'const output = (outT / 1e6) * outRate * k;', 'const output = (outT / 1e6) * outRate;'],
+  ['volume-month', core('calc.js'), 'return { perDay: n, day, month: day * DAYS_IN_MONTH };', 'return { perDay: n, day, month: day * 31 };'],
+  ['volume-perday', core('calc.js'), 'const day = cost.total * n;', 'const day = cost.total * (n || 1);'],
+  ['clamp-floor', core('calc.js'), 'const n = Math.floor(Number(v));', 'const n = Math.round(Number(v));'],
+  ['clamp-max', core('calc.js'), 'return Math.min(MAX_PER_DAY, n);', 'return n;'],
+  ['clamp-type', core('calc.js'), "if (typeof v !== 'number' && typeof v !== 'string') return 0;", ''],
+  ['rows-batch', core('calc.js'), 'cost: requestCost(m.price, tokens, outputTokens, { cached, batch }),', 'cost: requestCost(m.price, tokens, outputTokens, { cached }),'],
+  ['sort-month', core('calc.js'), 'month: (a, b) => (a.volume ? a.volume.month : Infinity) - (b.volume ? b.volume.month : Infinity),', 'month: (a, b) => a.tokens - b.tokens,'],
+  ['csv-quote', core('export.js'), `'"' + v.replace(/"/g, '""') + '"'`, `'"' + v + '"'`],
+  ['csv-newline', core('export.js'), String.raw`/[",;\r\n]/.test(v)`, String.raw`/[",;]/.test(v)`],
+  ['csv-money', core('export.js'), '.toFixed(6));', '.toFixed(4));'],
+  ['csv-rough', core('export.js'), '  if (r.rough) return a.rough;\n', ''],
+  ['csv-fits', core('export.js'), 'r.context.fits ? YES[L][0] : YES[L][1]', 'YES[L][0]'],
+  ['tsv-tabs', core('export.js'), String.raw`.replace(/[\t\r\n]+/g, ' ')`, ''],
+  ['pieces-ids', core('pieces.js'), '      pieces.push(s);\n      groups.push(pending);', '      pieces.push(s);\n      groups.push(pending.slice(0, 1));'],
+  ['usd-group', path.join(root, 'web', 'js', 'i18n.js'), String.raw`whole.replace(/\B(?=(\d{3})+(?!\d))/g,`, 'whole.replace(/^$/g,'],
+  ['price-carbon', path.join(root, 'web', 'js', 'core', 'models.js'), "price: { in: 4, out: 20, cacheRead: 0.2 } },", "price: { in: 2, out: 10, cacheRead: 0.1 } },"],
 ];
 
 const results = [];

@@ -1,6 +1,7 @@
 // The page: inputs, counting, the result, the comparison table, exact counts, prices, history.
 import { MODELS, FAMILIES, PRICES_DATE, withPrices } from './core/models.js';
-import { compareModels, generalEstimate, sortRows, requestCost, contextShare } from './core/calc.js';
+import { compareModels, generalEstimate, sortRows, requestCost, contextShare, clampPerDay } from './core/calc.js';
+import { toCsv, toTsv } from './core/export.js';
 import { textStats } from './core/text.js';
 import { imageTokens } from './core/images.js';
 import { tips as makeTips } from './core/tips.js';
@@ -40,6 +41,9 @@ const S = {
   model: MODELS.some((m) => m.id === ui.model) ? ui.model : 'claude-opus-5-5',
   out: Number.isFinite(ui.out) ? ui.out : 1000,
   cached: !!ui.cached,
+  batch: !!ui.batch,
+  perDay: clampPerDay(ui.perDay) || 1,
+  hlIds: !!ui.hlIds,
   sort: ui.sort || 'tokens',
   dir: ui.dir === -1 ? -1 : 1,
   family: ui.family || 'all',
@@ -55,7 +59,7 @@ let nextId = 1;
 const t = (k, p) => tr(S.lang, k, p);
 
 function saveUi() {
-  safeSet(store, UI_KEY, { model: S.model, out: S.out, cached: S.cached, sort: S.sort, dir: S.dir, family: S.family, hlModel: S.hlModel });
+  safeSet(store, UI_KEY, { model: S.model, out: S.out, cached: S.cached, batch: S.batch, perDay: S.perDay, hlIds: S.hlIds, sort: S.sort, dir: S.dir, family: S.family, hlModel: S.hlModel });
 }
 
 // ---------- counting ----------
@@ -243,11 +247,15 @@ function buildFamilies() {
   }
 }
 
+const PRICE_ORDER = ['claude', 'gemini', 'openai', ...FAMILIES.filter((f) => !['claude', 'gemini', 'openai'].includes(f))];
+
 function buildPrices() {
   const box = $('prices');
   box.replaceChildren();
-  // по семействам: у каждой группы своя шапка «семейство · вход · ответ» - числа подписаны в любой колонке
-  for (const fam of FAMILIES) {
+  // по семействам: у каждой группы своя шапка «семейство · вход · ответ» - числа подписаны в любой колонке.
+  // Колонки текут сверху вниз (CSS columns): Claude и Gemini короче OpenAI и вместе встают в одну колонку,
+  // без дыры под короткой группой, как было в сетке
+  for (const fam of PRICE_ORDER) {
     const list = models().filter((x) => x.price && x.family === fam);
     if (!list.length) continue;
     const group = el('div', 'price-group');
@@ -409,10 +417,17 @@ function renderResult(rows, items) {
   $('c-in').textContent = row.cost ? fmtUsd(S.lang, row.cost.input) : '-';
   $('c-out').textContent = row.cost ? fmtUsd(S.lang, row.cost.output) : '-';
   $('c-total').textContent = row.cost ? fmtUsd(S.lang, row.cost.total) : '-';
+  // поток запросов: строки «в день / в месяц» только когда запросов больше одного
+  const vol = S.perDay > 1 && row.volume;
+  $('c-vol').hidden = !vol;
+  $('c-day').textContent = vol ? fmtUsd(S.lang, row.volume.day) : '-';
+  $('c-month').textContent = vol ? fmtUsd(S.lang, row.volume.month) : '-';
   const notes = [];
   if (!m.price) notes.push(t('noPrice'));
   if (row.cost && row.cost.long) notes.push(t('longRate', { n: fmtInt(S.lang, m.price.longFrom) }));
-  if (m.note === 'price-dec') notes.push(t('priceDec'));
+  if (row.cost && row.cost.batch) notes.push(t('batchNote'));
+  if (m.note === 'price-jan') notes.push(t('priceJan'));
+  if (m.note === 'legacy') notes.push(t('legacy'));
   if (m.note === 'image' && items.some((i) => i.kind === 'image')) notes.push(t('imageNote'));
   if (row.unsupported) notes.push(t('unsupported', { n: row.unsupported }));
   if (m.image && m.image.rule === 'patch' && items.some((i) => i.kind === 'image' && imageTokens(m, i.w, i.h).tooMany)) notes.push(t('tooMany'));
@@ -475,6 +490,7 @@ function renderSub(rows) {
 function renderTable(rows) {
   const body = document.querySelector('#compare tbody');
   body.replaceChildren();
+  $('compare').classList.toggle('with-month', S.perDay > 1);
   const shown = sortRows(rows.filter((r) => S.family === 'all' || r.family === S.family), S.sort, S.dir);
   for (const r of shown) {
     const tr2 = el('tr', r.id === S.model ? 'sel' : '');
@@ -485,13 +501,14 @@ function renderTable(rows) {
     name.append(el('span', 'badge mini ' + bcls, btxt));
     const tok = el('td', 'num', fmtInt(S.lang, r.tokens));
     const cost = el('td', 'num', r.cost ? fmtUsd(S.lang, r.cost.total) : '-');
+    const month = el('td', 'num col-month', r.volume ? fmtUsd(S.lang, r.volume.month) : '-');
     const win = el('td', 'num');
     const bar = el('div', 'mini-bar');
     const fill = el('div', 'fill' + (r.context.fits ? (r.context.percent > 80 ? ' hot' : '') : ' over'));
     fill.style.width = Math.min(100, r.context.percent) + '%';
     bar.append(fill);
     win.append(el('span', null, r.context.fits ? fmtPct(S.lang, r.context.percent) + ' %' : '✕ ' + fmtCtx(S.lang, r.ctx)), bar);
-    tr2.append(name, tok, cost, win);
+    tr2.append(name, tok, cost, month, win);
     const pick = () => {
       S.model = r.id;
       $('model').value = r.id;
@@ -537,7 +554,12 @@ function renderHighlight() {
     rough = true;
   }
   const frag = document.createDocumentFragment();
-  res.pieces.forEach((p, i) => frag.append(el('span', 'tk c' + (i % 5), p)));
+  const ids = S.hlIds && !rough ? res.ids : null;
+  res.pieces.forEach((p, i) => {
+    const sp = el('span', 'tk c' + (i % 5), p);
+    if (ids && ids[i]) sp.append(el('sub', 'tk-id', ids[i].join(' ')));
+    frag.append(sp);
+  });
   if (res.more) frag.append(el('span', 'tk more', ` … +${fmtInt(S.lang, res.more)}`));
   box.append(frag);
   const total = res.pieces.length + res.more;
@@ -548,6 +570,16 @@ function renderHighlight() {
 }
 
 let historyTimer = 0;
+let lastRows = [];
+let flashTimer = 0;
+// короткое сообщение под таблицей (скопировано / не вышло), потом снова дата цен
+function flashTable(msg) {
+  const p = $('table-msg');
+  p.textContent = msg;
+  p.hidden = false;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { p.hidden = true; }, 3500);
+}
 function render() {
   const items = allItems();
   const sig = signature();
@@ -555,7 +587,8 @@ function render() {
     S.exact = {};
     $('exact-status').textContent = t('exactStale');
   }
-  const rows = compareModels(models(), items, { outputTokens: S.out, cached: S.cached, exactTotals: S.exact });
+  const rows = compareModels(models(), items, { outputTokens: S.out, cached: S.cached, batch: S.batch, perDay: S.perDay, exactTotals: S.exact });
+  lastRows = rows;
   renderItems();
   renderResult(rows, items);
   renderHighlight();
@@ -957,6 +990,47 @@ function wire() {
     saveUi();
     render();
   });
+  $('batch').checked = S.batch;
+  $('batch').addEventListener('change', (e) => {
+    S.batch = e.target.checked;
+    saveUi();
+    render();
+  });
+  $('per-day').value = String(S.perDay);
+  $('per-day').addEventListener('input', (e) => {
+    const n = clampPerDay(e.target.value);
+    if (n < 1) return; // пустое поле посреди набора - не сбрасывать
+    S.perDay = n;
+    saveUi();
+    render();
+  });
+  $('per-day').addEventListener('change', (e) => {
+    S.perDay = clampPerDay(e.target.value) || 1;
+    e.target.value = String(S.perDay);
+    saveUi();
+    render();
+  });
+  $('btn-csv').addEventListener('click', () => {
+    const rows = sortRows(lastRows.filter((r) => S.family === 'all' || r.family === S.family), S.sort, S.dir);
+    const blob = new Blob(['\ufeff' + toCsv(rows, S.lang)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'tokencalc-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+  $('btn-copy').addEventListener('click', async () => {
+    const rows = sortRows(lastRows.filter((r) => S.family === 'all' || r.family === S.family), S.sort, S.dir);
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(toTsv(rows, S.lang));
+    } catch {
+      ok = false;
+    }
+    flashTable(ok ? t('copied') : t('copyFail'));
+  });
   $('cached').checked = S.cached;
   $('cached').addEventListener('change', (e) => {
     S.cached = e.target.checked;
@@ -975,6 +1049,12 @@ function wire() {
     });
   }
   $('hl-box').addEventListener('toggle', renderHighlight);
+  $('hl-ids').checked = S.hlIds;
+  $('hl-ids').addEventListener('change', (e) => {
+    S.hlIds = e.target.checked;
+    saveUi();
+    renderHighlight();
+  });
   $('hl-model').addEventListener('change', (e) => {
     S.hlModel = e.target.value;
     saveUi();

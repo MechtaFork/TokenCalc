@@ -52,6 +52,19 @@ const MUTANTS = [
   ['заголовок страницы мелкий', S, '.intro h1 { margin: 0; font-size: 30px;', '.intro h1 { margin: 0; font-size: 17px;', FIRST],
   ['подвал 95-го нечитаем', P, 'html[data-style="win95"] .foot { color: #ffffff; }', '', READ],
   ['меню темы без пояснений', A, "txt.append(el('span', 'mi-name', lab.name), el('span', 'mi-note', lab.note));", "txt.append(el('span', 'mi-name', lab.name), el('span', 'mi-note', ''));", OLD],
+  // 0.2.0 (tests/web/volume.spec.cjs)
+  ['0.2.0: строки «в день/в месяц» не прячутся', A, '$(\'c-vol\').hidden = !vol;', '$(\'c-vol\').hidden = false;', '0.2.0 volume: a day'],
+  ['0.2.0: колонка «В месяц» всегда', A, "$('compare').classList.toggle('with-month', S.perDay > 1);", "$('compare').classList.toggle('with-month', true);", '0.2.0 volume: a day'],
+  ['0.2.0: пустое поле сбрасывает', A, '    if (n < 1) return; // пустое поле посреди набора - не сбрасывать\n', '', '0.2.0 volume: a half'],
+  ['0.2.0: change без поправки поля', A, '    e.target.value = String(S.perDay);\n', '', '0.2.0 volume: a half'],
+  ['0.2.0: Batch не сохраняется', A, 'batch: S.batch, perDay: S.perDay, hlIds: S.hlIds, sort:', 'perDay: S.perDay, hlIds: S.hlIds, sort:', '0.2.0 persist'],
+  ['0.2.0: Batch без пометки', A, "  if (row.cost && row.cost.batch) notes.push(t('batchNote'));\n", '', '0.2.0 batch'],
+  ['0.2.0: CSV без BOM', A, "new Blob(['\\ufeff' + toCsv(rows, S.lang)]", 'new Blob([toCsv(rows, S.lang)]', '0.2.0 export: CSV'],
+  ['0.2.0: CSV без фильтра семейства', A, "    const blob = new Blob(", "    rows.push(...lastRows.filter((r) => !rows.includes(r)));\n    const blob = new Blob(", '0.2.0 export: CSV'],
+  ['0.2.0: копирование молчит', A, "    flashTable(ok ? t('copied') : t('copyFail'));", '', '0.2.0 export: Copy'],
+  ['0.2.0: номера у грубых кусочков', A, 'const ids = S.hlIds && !rough ? res.ids : null;', 'const ids = S.hlIds ? (res.ids || res.pieces.map((_, i) => [i])) : null;', '0.2.0 token ids'],
+  ['0.2.0: номера без выключателя', A, 'const ids = S.hlIds && !rough ? res.ids : null;', 'const ids = !rough ? res.ids : null;', '0.2.0 token ids'],
+  ['0.2.0: испорченное сохранение', 'js/core/calc.js', "if (typeof v !== 'number' && typeof v !== 'string') return 0;", '', '0.2.0 broken saved'],
 ];
 
 const only = process.argv[2] || '';
@@ -68,7 +81,7 @@ for (const [name, file, from, to, grep] of MUTANTS) {
   if (!src.includes(from)) status = 'не применился';
   else {
     fs.writeFileSync(f, src.replace(from, to));
-    const r = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', '--config=playwright.config.cjs', 'tests/web/ui.spec.cjs', '-g', grep, '--reporter=line', '--max-failures=1'],
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', '--config=playwright.config.cjs', 'tests/web/ui.spec.cjs', 'tests/web/volume.spec.cjs', '-g', grep, '--reporter=line', '--max-failures=1'],
       { cwd: ROOT, encoding: 'utf8', env: { ...process.env, TC_WEB_ROOT: dir, TC_PORT: String(port++) }, timeout: 600_000 });
     fs.writeFileSync(f, src);
     status = r.status === 0 ? 'ВЫЖИЛ' : 'пойман';

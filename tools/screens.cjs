@@ -34,6 +34,8 @@ const SAMPLE_EN = 'Review this function and find the bugs.\n\nfunction total(ite
     { name: 'phone-empty', lang: 'ru', theme: 'brand-dark', w: 360, h: 740, empty: true },
     { name: 'tablet', lang: 'en', theme: 'cotton', w: 820, h: 1200 },
     { name: 'highlight', lang: 'ru', theme: 'brand-dark', w: 1280, h: 1100, highlight: true },
+    { name: 'volume', lang: 'ru', theme: 'brand-dark', w: 1280, h: 1500, volume: true },
+    { name: 'token-ids', lang: 'en', theme: 'cotton', w: 1280, h: 1100, highlight: true, ids: true },
     { name: 'menu', lang: 'ru', theme: 'winter-night', w: 1280, h: 800, menu: true },
     { name: 'help', lang: 'ru', theme: 'brand-dark', w: 1280, h: 900, help: true },
   ];
@@ -62,9 +64,18 @@ const SAMPLE_EN = 'Review this function and find the bugs.\n\nfunction total(ite
     ]);
     await page.setInputFiles('#pick-files', path.join(FIX, 'two-pages.pdf'));
     await page.waitForTimeout(800);
+    if (s.volume) {
+      await page.fill('#per-day', '2500');
+      await page.check('#batch');
+      await page.waitForTimeout(200);
+    }
     if (s.highlight) {
       await page.click('#hl-box summary');
       await page.waitForTimeout(200);
+      if (s.ids) {
+        await page.check('#hl-ids');
+        await page.waitForTimeout(200);
+      }
     }
     if (s.menu) {
       await page.click('#btn-theme');
