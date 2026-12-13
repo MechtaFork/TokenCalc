@@ -112,13 +112,14 @@ npm run mutate
   .docx, broken files, folders, sorting and filters, highlight, mocked exact counts (the key never in a
   URL), ten themes, both languages, help, broken saved data, history, prices, 360/768/1920 px
   without horizontal scroll or overlaps, 20 rounds without memory growth.
-- **Look and use (Playwright, 18, `tests/web/ui.spec.cjs`):** every label readable (WCAG 4.5:1, the brightest
+- **Look and use (Playwright, 22, `tests/web/ui.spec.cjs`):** every label readable (WCAG 4.5:1, the brightest
   spot of the theme background, snow and scan lines counted) in all 10 themes at 1280 and 360 px, list chevrons
-  20+ px from the edge, the top bar without overlaps or cut text from 1280 to 320 px, the main thing on the first
+  13-15 px from the edge, the top bar without overlaps or cut text from 1280 to 320 px (brand and buttons in one
+  row), the whole page on a tall screen, the main thing on the first
   screen, sections, keys and focus, the empty state, no mostly-empty panels, effects and reduced motion, the old
   theme moving over.
-- **Mutants:** `tools/mutate.js` breaks one core rule at a time (56), `tools/ui-mutate.cjs` one look rule at a
-  time on a copy of the page (46) - every one is caught.
+- **Mutants:** `tools/mutate.js` breaks one core rule at a time (57), `tools/ui-mutate.cjs` one look rule at a
+  time on a copy of the page (53) - every one is caught.
 
 ## Third-party code
 

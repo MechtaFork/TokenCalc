@@ -48,6 +48,13 @@ describe('поток запросов', () => {
     }), SEED);
     expect(DAYS_IN_MONTH).toBe(30);
     expect(volumeCost(null, 5)).toBe(null);
+    // ноль запросов (пустое поле, мусор в сохранении) - ноль в день, а не цена одного запроса
+    for (const zero of [0, '', 'abc', -5, null]) {
+      const v = volumeCost({ total: 0.25 }, zero);
+      expect(v.perDay).toBe(0);
+      expect(v.day).toBe(0);
+      expect(v.month).toBe(0);
+    }
   });
   it('число запросов: целое, 0..10 000 000, мусор - 0', () => {
     fc.assert(fc.property(fc.anything(), (x) => {
@@ -88,7 +95,13 @@ describe('поток запросов', () => {
   });
 });
 
-const NAME = fc.string({ maxLength: 24 }).map((s) => s.replace(/\r(?!\n)/g, ' '));
+// fc.string по умолчанию - только печатный ASCII: переводов строк и табов в нём нет, и законы CSV/TSV
+// их не видели (мутанты csv-newline и tsv-tabs выживали). Символы-разделители подмешаны явно.
+const CHAR = fc.oneof(
+  { weight: 3, arbitrary: fc.string({ minLength: 1, maxLength: 1 }) },
+  { weight: 2, arbitrary: fc.constantFrom(',', '"', ';', ' ', '\t', '\n', '\r\n', 'й', 'Ж') },
+);
+const NAME = fc.string({ unit: CHAR, maxLength: 24 }).map((s) => s.replace(/\r(?!\n)/g, ' '));
 const ROW = fc.record({
   name: NAME,
   family: fc.constantFrom('claude', 'openai', 'gemini', 'open'),
@@ -114,6 +127,9 @@ describe('выгрузка таблицы', () => {
       expect(csv.endsWith('\r\n')).toBe(true);
       expect(parseCsv(csv)).toEqual(tableCells(rows, lang));
     }), SEED);
+    // генератор действительно даёт разделители (иначе закон проверяет пустоту)
+    const names = fc.sample(NAME, { seed: SEED.seed, numRuns: 400 }).join('');
+    for (const ch of [',', '"', '\t', '\n']) expect(names.includes(ch), JSON.stringify(ch)).toBe(true);
   });
   it('числа - с точкой, без разделителей тысяч; деньги - 6 знаков и равны цене', () => {
     fc.assert(fc.property(fc.array(ROW, { minLength: 1, maxLength: 6 }), (rows) => {

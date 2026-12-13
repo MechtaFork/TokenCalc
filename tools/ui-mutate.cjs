@@ -64,10 +64,15 @@ const MUTANTS = [
   ['0.2.0: Batch без пометки', A, "  if (row.cost && row.cost.batch) notes.push(t('batchNote'));\n", '', '0.2.0 batch'],
   ['0.2.0: CSV без BOM', A, "new Blob(['\\ufeff' + toCsv(rows, S.lang)]", 'new Blob([toCsv(rows, S.lang)]', '0.2.0 export: CSV'],
   ['0.2.0: CSV без фильтра семейства', A, "    const blob = new Blob(", "    rows.push(...lastRows.filter((r) => !rows.includes(r)));\n    const blob = new Blob(", '0.2.0 export: CSV'],
+  ['высокий экран: отмечен последний раздел', A, 'else if (window.scrollY > 0 && vis.length) cur', 'else if (vis.length) cur', 'whole page on a tall screen'],
+  ['шапка 560: название темы не прячется', S, '@media (max-width: 760px) {\n  #theme-name { display: none; }\n}', '', BAR + ' 560'],
+  ['шапка 320: кнопки второй строкой', S, '  .top-actions { gap: 4px; }\n  .chip { padding: 6px 8px; }\n', '', BAR + ' 320'],
   ['0.2.0: копирование молчит', A, "    flashTable(ok ? t('copied') : t('copyFail'));", '', '0.2.0 export: Copy'],
   ['0.2.0: номера у грубых кусочков', A, 'const ids = S.hlIds && !rough ? res.ids : null;', 'const ids = S.hlIds ? (res.ids || res.pieces.map((_, i) => [i])) : null;', '0.2.0 token ids'],
   ['0.2.0: номера без выключателя', A, 'const ids = S.hlIds && !rough ? res.ids : null;', 'const ids = !rough ? res.ids : null;', '0.2.0 token ids'],
-  ['0.2.0: испорченное сохранение', 'js/core/calc.js', "if (typeof v !== 'number' && typeof v !== 'string') return 0;", '', '0.2.0 broken saved'],
+  // проверка типа в clampPerDay ловит закон ядра (мутант clamp-type); на странице мусор из JSON и так даёт 0 -
+  // здесь ломается то, что держит страницу на «1 запрос в день» при испорченном сохранении
+  ['0.2.0: испорченное сохранение', A, '  perDay: clampPerDay(ui.perDay) || 1,', '  perDay: clampPerDay(ui.perDay),', '0.2.0 broken saved'],
 ];
 
 const only = process.argv[2] || '';

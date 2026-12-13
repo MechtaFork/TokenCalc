@@ -69,6 +69,12 @@ const topbarAudit = () => {
     const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     if (x > 0.5 && y > 0.5) bad.push(`наложение: ${all[i].className || all[i].id} и ${all[j].className || all[j].id}`);
   }
+  // бренд и кнопки - одной строкой (на телефоне подпись справки прячется, иначе кнопки съезжают третьей строкой)
+  const br = box(items[0]);
+  for (const e of items.slice(1)) {
+    const r = box(e), mid = (r.top + r.bottom) / 2;
+    if (mid < br.top || mid > br.bottom) bad.push(`${e.id || e.className}: не в строке бренда`);
+  }
   const nr = box(nav);
   if (nr.right > W + 0.5 || nr.left < -0.5) bad.push('полоса разделов за краем окна');
   if (nav.scrollWidth > nav.clientWidth + 1 && getComputedStyle(nav).overflowX !== 'auto') bad.push('разделы не помещаются и не прокручиваются');
@@ -138,10 +144,10 @@ test('list chevrons are our own, 13-15 px from the edge and 8+ px from the text,
   }
 });
 
-for (const w of [1280, 1024, 820, 600, 520, 400, 360, 320]) {
+for (const w of [1280, 1024, 820, 700, 600, 560, 520, 400, 360, 320]) {
   test(`top bar at ${w} px: nothing overlaps, nothing is cut, no sideways scroll of the page`, async ({ page }) => {
     await open(page, { w, h: 800 });
-    for (const th of ['emerald-glass', 'term-amber', 'retro95']) {
+    for (const th of ['brand-dark', 'emerald-glass', 'term-amber', 'retro95']) {
       await setTheme(page, th);
       expect(await page.evaluate(topbarAudit), `${th} ${w}`).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${th} ${w}`).toBeLessThanOrEqual(0);
@@ -157,15 +163,19 @@ test('the main thing is on the first screen: the text box (and the result on a d
   await open(page, { w: 1280, h: 720 });
   const t = await page.locator('#text').boundingBox();
   expect(t.y + 120).toBeLessThan(720);
+  const sizes = () => page.evaluate(() => ({ h1: parseFloat(getComputedStyle(document.querySelector('.intro h1')).fontSize), brand: parseFloat(getComputedStyle(document.querySelector('.brand-name')).fontSize), h2: parseFloat(getComputedStyle(document.querySelector('.panel h2')).fontSize) }));
+  // заголовок страницы - самый крупный текст первого экрана, и на компьютере, и на телефоне
+  const desk = await sizes();
+  expect(desk.h1).toBeGreaterThan(desk.brand * 1.4);
+  expect(desk.h1).toBeGreaterThan(desk.h2 * 1.5);
   const e = await page.locator('#empty').boundingBox();
   expect(e.y + e.height).toBeLessThan(720);
   await page.setViewportSize({ width: 360, height: 740 });
   const t2 = await page.locator('#text').boundingBox();
   expect(t2.y + 100).toBeLessThan(740);
-  // заголовок страницы - самый крупный текст первого экрана
-  const sizes = await page.evaluate(() => ({ h1: parseFloat(getComputedStyle(document.querySelector('.intro h1')).fontSize), brand: parseFloat(getComputedStyle(document.querySelector('.brand-name')).fontSize), h2: parseFloat(getComputedStyle(document.querySelector('.panel h2')).fontSize) }));
-  expect(sizes.h1).toBeGreaterThan(sizes.brand);
-  expect(sizes.h1).toBeGreaterThan(sizes.h2 * 1.5);
+  const phone = await sizes();
+  expect(phone.h1).toBeGreaterThan(phone.brand);
+  expect(phone.h1).toBeGreaterThan(phone.h2 * 1.5);
 });
 
 test('top bar sections lead to their part of the page and mark it; the bar stays on top while scrolling', async ({ page }) => {
@@ -183,6 +193,29 @@ test('top bar sections lead to their part of the page and mark it; the bar stays
   await page.evaluate(() => window.scrollTo(0, 1500));
   await page.waitForTimeout(100);
   expect((await page.locator('#topbar').boundingBox()).y).toBe(0);
+});
+
+// Высокий монитор (или кадр во всю страницу): страница целиком на экране и не прокручена - её читают сверху,
+// отмечен первый раздел, а не последний (кадры README показывали «Историю» на верху страницы).
+// Нажатый раздел отмечается и здесь; на обычном экране, долистав колесом до конца, - последний видимый.
+test('whole page on a tall screen: the bar marks the first section until scrolled; a click marks its own', async ({ page }) => {
+  await open(page, { w: 1280, h: 4200 });
+  await fill(page);
+  const cur = () => page.evaluate(() => [...document.querySelectorAll('#nav a[aria-current="true"]')].map((a) => a.getAttribute('href')));
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 2)).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+  expect(await cur()).toEqual(['#sec-count']);
+  await page.click('#nav a[href="#sec-prices"]');
+  await page.waitForTimeout(150);
+  expect(await cur()).toEqual(['#sec-prices']);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.mouse.move(640, 400);
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)).toBe(true);
+  const last = await cur();
+  expect(last).toHaveLength(1);
+  expect(last[0]).not.toBe('#sec-count');
 });
 
 test('keys: F1 opens the help, Esc closes it; Ctrl+O opens the file picker; Tab shows where the focus is', async ({ page }) => {
@@ -243,6 +276,14 @@ test('no panel is mostly empty: the text box fills its column, history and keys 
   const h = await page.evaluate(() => [...document.querySelectorAll('.grid.lower > *')].map((e) => e.getBoundingClientRect().height));
   expect(h).toHaveLength(2);
   expect(Math.max(...h) / Math.min(...h)).toBeLessThan(1.5);
+  // нижний ряд занят до правого края (нет пустой колонки), цены шире колонки ключа: в них две таблицы рядом
+  const row = await page.evaluate(() => {
+    const g = document.querySelector('.grid.lower').getBoundingClientRect();
+    const k = [...document.querySelectorAll('.grid.lower > *')].map((e) => e.getBoundingClientRect());
+    return { gap: g.right - Math.max(...k.map((r) => r.right)), left: k[0].width, prices: k[1].width };
+  });
+  expect(row.gap).toBeLessThan(2);
+  expect(row.prices).toBeGreaterThan(row.left * 1.2);
   // у каждой группы цен своя шапка «семейство · вход · ответ»
   const heads = await page.locator('.price-group').evaluateAll((gs) => gs.map((g) => g.querySelector('.price-head') && g.querySelector('.price-head').textContent));
   expect(heads.length).toBe(3);
@@ -264,6 +305,26 @@ test('effects: snow is not over the text box, the switch keeps the layout, survi
   await page.evaluate(() => window.scrollTo(0, 200));
   await page.waitForTimeout(150);
   expect(await holeOverText()).toEqual([false, false, false]);
+  // развёртка «Терминала» не прячется под панели, как снег: над полем текста у неё своя дыра, а по краю панели
+  // развёртка идёт (у «Зимней ночи» поле внутри дыры панели - без этой проверки дыра поля не видна)
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await setTheme(page, 'term-amber');
+  await page.keyboard.press('Escape');
+  await expect(layer).toHaveClass(/fx-scan/);
+  await page.waitForTimeout(150);
+  expect(await holeOverText()).toEqual([false, false, false]);
+  const panelEdge = await page.evaluate(() => {
+    const p = document.querySelector('.input-panel').getBoundingClientRect();
+    const poly = document.querySelector('#fx-layer').style.clipPath.replace(/^polygon\(evenodd,\s*/, '').replace(/\)$/, '').split(',').map((q) => q.trim().split(/\s+/).map(parseFloat));
+    const x = p.left + 6, y = p.top + 6;
+    let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; }
+    return c;
+  });
+  expect(panelEdge).toBe(true);
+  await setTheme(page, 'winter-night');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await page.waitForTimeout(150);
   const rects = () => page.evaluate(() => [...document.querySelectorAll('.app *')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + window.scrollY, r.width, r.height].map(Math.round).join(','); }));
   const moved = (a, b) => a.map((x, i) => (x === b[i] ? null : i + ': ' + x + ' -> ' + b[i])).filter(Boolean).slice(0, 5);
   const before = await rects();
@@ -271,6 +332,9 @@ test('effects: snow is not over the text box, the switch keeps the layout, survi
   await page.click('#fx-toggle');
   await expect(page.locator('html')).toHaveClass(/no-fx/);
   expect(await layer.evaluate((e) => getComputedStyle(e).display)).toBe('none');
+  // выключено - двумя замками: у слоя нет классов эффектов, и даже с классом его прячет html.no-fx
+  expect(await layer.getAttribute('class')).toBe('');
+  expect(await layer.evaluate((e) => { e.classList.add('fx-snow'); const d = getComputedStyle(e).display; e.classList.remove('fx-snow'); return d; })).toBe('none');
   await page.keyboard.press('Escape');
   expect(moved(before, await rects())).toEqual([]);
   await page.reload();

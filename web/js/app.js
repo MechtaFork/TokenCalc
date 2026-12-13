@@ -1160,7 +1160,8 @@ function wireNav() {
       const vis = secs.map((sec, i) => [sec, i]).filter(([sec]) => sec && sec.getBoundingClientRect().top < window.innerHeight);
       const c = clicked >= 0 && secs[clicked] && secs[clicked].getBoundingClientRect();
       if (c && c.top >= 0 && c.top < window.innerHeight) cur = clicked;
-      else if (vis.length) cur = Math.max(cur, vis[vis.length - 1][1]);
+      // страница целиком на экране и не прокручена (высокий монитор): её читают сверху - отмечен первый раздел
+      else if (window.scrollY > 0 && vis.length) cur = Math.max(cur, vis[vis.length - 1][1]);
     }
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   };

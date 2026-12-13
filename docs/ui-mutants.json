@@ -1,0 +1,271 @@
+{
+  "caught": 53,
+  "total": 53,
+  "results": [
+    {
+      "name": "пустое состояние: приглушённый текст на подложке акцента",
+      "grep": "our own dropdown",
+      "status": "пойман"
+    },
+    {
+      "name": "свой список: Esc не закрывает",
+      "grep": "our own dropdown",
+      "status": "пойман"
+    },
+    {
+      "name": "свой список: вылезает за правый край",
+      "grep": "our own dropdown",
+      "status": "пойман"
+    },
+    {
+      "name": "галочка у края (12 px)",
+      "grep": "list chevrons",
+      "status": "пойман"
+    },
+    {
+      "name": "галочка далеко (17 px)",
+      "grep": "list chevrons",
+      "status": "пойман"
+    },
+    {
+      "name": "акцентный текст без смешения",
+      "grep": "every label is readable",
+      "status": "пойман"
+    },
+    {
+      "name": "системный серый плейсхолдер",
+      "grep": "phone 360",
+      "status": "пойман"
+    },
+    {
+      "name": "снег поверх надписей",
+      "grep": "phone 360",
+      "status": "пойман"
+    },
+    {
+      "name": "дыра за краем окна",
+      "grep": "phone 360",
+      "status": "пойман"
+    },
+    {
+      "name": "снег над полем текста",
+      "grep": "effects:",
+      "status": "пойман"
+    },
+    {
+      "name": "поле текста не тянется",
+      "grep": "no panel is mostly empty",
+      "status": "пойман"
+    },
+    {
+      "name": "нижний ряд в три колонки",
+      "grep": "no panel is mostly empty",
+      "status": "пойман"
+    },
+    {
+      "name": "цены без шапки группы",
+      "grep": "no panel is mostly empty",
+      "status": "пойман"
+    },
+    {
+      "name": "разделы не прокручиваются",
+      "grep": "top bar at 320",
+      "status": "пойман"
+    },
+    {
+      "name": "подпись справки на телефоне",
+      "grep": "top bar at 320",
+      "status": "пойман"
+    },
+    {
+      "name": "раздел под шапкой",
+      "grep": "top bar sections",
+      "status": "пойман"
+    },
+    {
+      "name": "текущий раздел не отмечается",
+      "grep": "top bar sections",
+      "status": "пойман"
+    },
+    {
+      "name": "шапка уезжает",
+      "grep": "top bar sections",
+      "status": "пойман"
+    },
+    {
+      "name": "F1 не открывает справку",
+      "grep": "keys:",
+      "status": "пойман"
+    },
+    {
+      "name": "Ctrl+O не открывает файлы",
+      "grep": "keys:",
+      "status": "пойман"
+    },
+    {
+      "name": "фокус не виден",
+      "grep": "keys:",
+      "status": "пойман"
+    },
+    {
+      "name": "нет ссылки «К полю»",
+      "grep": "keys:",
+      "status": "пойман"
+    },
+    {
+      "name": "пустое состояние не показано",
+      "grep": "empty state",
+      "status": "пойман"
+    },
+    {
+      "name": "пример затирает текст",
+      "grep": "empty state",
+      "status": "пойман"
+    },
+    {
+      "name": "чистить пустую историю",
+      "grep": "empty state",
+      "status": "пойман"
+    },
+    {
+      "name": "нули вместо подсказки",
+      "grep": "empty state",
+      "status": "пойман"
+    },
+    {
+      "name": "эффекты не выключаются",
+      "grep": "effects:",
+      "status": "пойман"
+    },
+    {
+      "name": "слой эффектов виден при no-fx",
+      "grep": "effects:",
+      "status": "пойман"
+    },
+    {
+      "name": "движение при «меньше движения»",
+      "grep": "effects:",
+      "status": "пойман"
+    },
+    {
+      "name": "медленный переход",
+      "grep": "effects:",
+      "status": "пойман"
+    },
+    {
+      "name": "старая тема не пересохраняется",
+      "grep": "old saved theme",
+      "status": "пойман"
+    },
+    {
+      "name": "галочка меню двигает текст",
+      "grep": "old saved theme",
+      "status": "пойман"
+    },
+    {
+      "name": "заголовок страницы мелкий",
+      "grep": "main thing",
+      "status": "пойман"
+    },
+    {
+      "name": "подвал 95-го нечитаем",
+      "grep": "every label is readable",
+      "status": "пойман"
+    },
+    {
+      "name": "меню темы без пояснений",
+      "grep": "old saved theme",
+      "status": "пойман"
+    },
+    {
+      "name": "шапка: у конца страницы нажатый раздел не в счёт",
+      "grep": "top bar sections",
+      "status": "пойман"
+    },
+    {
+      "name": "значок точности в выделенной строке Ретро 95",
+      "grep": "every label is readable",
+      "status": "пойман"
+    },
+    {
+      "name": "значок точности на подложке выбора",
+      "grep": "every label is readable",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: строки «в день/в месяц» не прячутся",
+      "grep": "0.2.0 volume: a day",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: колонка «В месяц» всегда",
+      "grep": "0.2.0 volume: a day",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: пустое поле сбрасывает",
+      "grep": "0.2.0 volume: a half",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: change без поправки поля",
+      "grep": "0.2.0 volume: a half",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: Batch не сохраняется",
+      "grep": "0.2.0 persist",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: Batch без пометки",
+      "grep": "0.2.0 batch",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: CSV без BOM",
+      "grep": "0.2.0 export: CSV",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: CSV без фильтра семейства",
+      "grep": "0.2.0 export: CSV",
+      "status": "пойман"
+    },
+    {
+      "name": "высокий экран: отмечен последний раздел",
+      "grep": "whole page on a tall screen",
+      "status": "пойман"
+    },
+    {
+      "name": "шапка 560: название темы не прячется",
+      "grep": "top bar at 560",
+      "status": "пойман"
+    },
+    {
+      "name": "шапка 320: кнопки второй строкой",
+      "grep": "top bar at 320",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: копирование молчит",
+      "grep": "0.2.0 export: Copy",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: номера у грубых кусочков",
+      "grep": "0.2.0 token ids",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: номера без выключателя",
+      "grep": "0.2.0 token ids",
+      "status": "пойман"
+    },
+    {
+      "name": "0.2.0: испорченное сохранение",
+      "grep": "0.2.0 broken saved",
+      "status": "пойман"
+    }
+  ]
+}

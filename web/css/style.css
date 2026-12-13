@@ -315,13 +315,16 @@ td.num .mini-bar { width: 90px; margin-left: auto; }
   .top-actions { margin-left: auto; }
   html { scroll-padding-top: 112px; }
 }
+/* от 521 до 760 px название темы и подпись справки по-русски не влезали в строку бренда - кнопки съезжали
+   третьей строкой шапки; название темы есть в меню, у кнопки остаётся образец цвета */
+@media (max-width: 760px) {
+  #theme-name { display: none; }
+}
 @media (max-width: 520px) {
   .app { padding: 4px 12px 24px; }
   .topbar-in { padding: 8px 12px 6px; gap: 10px; }
   .chip-label { display: none; }
   .chip { padding: 6px 10px; }
-  /* на телефоне у темы - только образец цвета (название - в подсказке и в меню), у справки - только «?» */
-  #theme-name { display: none; }
   /* разделы шире экрана: правый край тает - видно, что полоса листается */
   .nav { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
   .intro { padding-top: 12px; }
@@ -356,3 +359,10 @@ td.num .mini-bar { width: 90px; margin-left: auto; }
   background: rgb(var(--ink) / 0.08); user-select: none; }
 .hl-head .check { margin-left: auto; }
 .table-msg { color: var(--ok-ink); }
+
+/* на 320-360 px бренд и три кнопки не влезали в строку на 14 px - кнопки уходили второй строкой */
+@media (max-width: 360px) {
+  .topbar-in { gap: 8px; }
+  .top-actions { gap: 4px; }
+  .chip { padding: 6px 8px; }
+}

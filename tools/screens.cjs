@@ -58,6 +58,8 @@ const SAMPLE_EN = 'Review this function and find the bugs.\n\nfunction total(ite
       continue;
     }
     await page.fill('#text', s.lang === 'ru' ? SAMPLE_RU : SAMPLE_EN);
+    // на телефоне поле ниже текста: после ввода оно прокручено к концу и кадр начинался с середины фразы
+    await page.evaluate(() => { const t = document.getElementById('text'); t.setSelectionRange(0, 0); t.scrollTop = 0; });
     await page.setInputFiles('#pick-files', [
       { name: s.lang === 'ru' ? 'скриншот.png' : 'screenshot.png', mimeType: 'image/png', buffer: png(1920, 1080) },
       { name: 'photo.png', mimeType: 'image/png', buffer: png(4032, 3024, [200, 120, 80]) },

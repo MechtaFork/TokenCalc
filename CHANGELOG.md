@@ -14,7 +14,7 @@ The look and use of a real service (task 79) and the 10 themes of Paint Pro (П-
   buttons and fonts, Winter night snow and frost, Terminal scan lines, one "Theme effects" switch; effects are
   never over the text box and the token highlight. Old saved themes move to the nearest new one.
 - Keys: F1 help, Ctrl+O files, a skip link, a visible focus ring everywhere; 150 ms transitions, none with
-  "reduce motion"; list chevrons 22 px from the edge.
+  "reduce motion"; list chevrons 14 px from the edge.
 - Readability: labels on tinted backgrounds mixed with the main text colour, readable on the brightest spot of
   every theme background.
 - Laws: tests/web/ui.spec.cjs (18) with tools/ui-mutate.cjs (31 mutants); core theme laws and 8 new core mutants.
@@ -33,9 +33,17 @@ What the best LLM price calculators and tokenizer pages have (13.12):
   Google's price list (a note says so).
 - Sums in the thousands get a separator ($2 728,95 / $2,728.95); prices sit in two columns without a hole under Claude.
 - Fixed on the way: a broken saved state (an object instead of a number) stopped the page; the top bar marked
-  History instead of the pressed Prices at the end of the page; accuracy badges in the selected row were hard to read; both README files showed a missing picture (light.png)
-  in Sunset (3.9:1), Retro 95 and Macintosh 84 (1.3:1).
+  History instead of the pressed Prices at the end of the page; accuracy badges in the selected row were hard to read
+  in Sunset (3.9:1), Retro 95 and Macintosh 84 (1.3:1); both README files showed a missing picture (light.png).
+- Fixed before the release: on a tall screen (the whole page fits) the top bar marked History at the top of the page;
+  from 521 to 760 px (in Russian) and at 320 px the top bar buttons dropped to a row of their own - the theme button
+  keeps only its swatch below 760 px, buttons sit tighter below 360 px; the tools (serve, mutate, vendor) did not find
+  the page in a folder with a non-Latin name.
 - Laws: tests/core/volume.test.js (14, one checks every README picture exists - light.png was missing) with 19 new core mutants, tests/web/volume.spec.cjs (8) with 15 new page mutants.
+- Laws made stronger: the CSV and clipboard laws never saw a line break or a tab in a name (the default string
+  generator is printable ASCII) - now they do and say so; zero requests a day costs zero; the text-box hole is checked
+  under the Terminal scan lines too (under the snow the panel hole hid it); effects off is checked with both locks;
+  the page title size on a desktop; the lower row has no empty column. 57/57 core and 53/53 look mutants caught.
 
 ## 0.1.0 - 2026-11-19
 

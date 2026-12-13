@@ -1,6 +1,6 @@
 {
-  "killed": 38,
-  "total": 38,
+  "killed": 57,
+  "total": 57,
   "results": [
     {
       "name": "claude-patch-size",
@@ -152,6 +152,82 @@
     },
     {
       "name": "price-override",
+      "status": "killed"
+    },
+    {
+      "name": "batch-factor",
+      "status": "killed"
+    },
+    {
+      "name": "batch-output",
+      "status": "killed"
+    },
+    {
+      "name": "volume-month",
+      "status": "killed"
+    },
+    {
+      "name": "volume-perday",
+      "status": "killed"
+    },
+    {
+      "name": "clamp-floor",
+      "status": "killed"
+    },
+    {
+      "name": "clamp-max",
+      "status": "killed"
+    },
+    {
+      "name": "clamp-type",
+      "status": "killed"
+    },
+    {
+      "name": "rows-batch",
+      "status": "killed"
+    },
+    {
+      "name": "sort-month",
+      "status": "killed"
+    },
+    {
+      "name": "csv-quote",
+      "status": "killed"
+    },
+    {
+      "name": "csv-newline",
+      "status": "killed"
+    },
+    {
+      "name": "csv-money",
+      "status": "killed"
+    },
+    {
+      "name": "csv-rough",
+      "status": "killed"
+    },
+    {
+      "name": "csv-fits",
+      "status": "killed"
+    },
+    {
+      "name": "tsv-tabs",
+      "status": "killed"
+    },
+    {
+      "name": "pieces-ids",
+      "status": "killed"
+    },
+    {
+      "name": "usd-group",
+      "status": "killed"
+    },
+    {
+      "name": "readme-image",
+      "status": "killed"
+    },
+    {
+      "name": "price-carbon",
       "status": "killed"
     }
   ]
