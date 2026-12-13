@@ -64,6 +64,7 @@ const MUTANTS = [
   ['tsv-tabs', core('export.js'), String.raw`.replace(/[\t\r\n]+/g, ' ')`, ''],
   ['pieces-ids', core('pieces.js'), '      pieces.push(s);\n      groups.push(pending);', '      pieces.push(s);\n      groups.push(pending.slice(0, 1));'],
   ['usd-group', path.join(root, 'web', 'js', 'i18n.js'), String.raw`whole.replace(/\B(?=(\d{3})+(?!\d))/g,`, 'whole.replace(/^$/g,'],
+  ['readme-image', path.join(root, 'README.md'), 'docs/screens/volume.png', 'docs/screens/light.png'],
   ['price-carbon', path.join(root, 'web', 'js', 'core', 'models.js'), "price: { in: 4, out: 20, cacheRead: 0.2 } },", "price: { in: 2, out: 10, cacheRead: 0.1 } },"],
 ];
 

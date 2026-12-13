@@ -11,25 +11,32 @@ folder - and see how many tokens it takes in Claude, GPT, Gemini and open models
 DeepSeek), what the request costs and how much of the context window it fills. Nothing leaves the page
 unless you press a button for it.
 
-**Version 0.1.0** (0.2.0 with the new look and 10 themes is ready, not released) - the site, and a Windows program (Portable and Setup) in [Releases](https://github.com/MechtaFork/TokenCalc/releases).
+**Version 0.1.0** (0.2.0 with the new look, 10 themes, requests a day, Batch and CSV is ready, not released) - the site, and a Windows program (Portable and Setup) in [Releases](https://github.com/MechtaFork/TokenCalc/releases).
 
 ![Main screen](docs/screens/main-en.png)
 
 | Cotton theme | Phone | Tokens in the text |
 | --- | --- | --- |
-| ![Light](docs/screens/light.png) | ![Phone](docs/screens/phone.png) | ![Highlight](docs/screens/highlight.png) |
+| ![Cotton](docs/screens/theme-cotton.png) | ![Phone](docs/screens/phone.png) | ![Highlight](docs/screens/highlight.png) |
+
+| 2500 requests a day, Batch | Token ids |
+| --- | --- |
+| ![Requests a day](docs/screens/volume.png) | ![Token ids](docs/screens/token-ids.png) |
 
 ## What it does
 
 - **Any input:** typed text, a picture pasted with Ctrl+V, files, pictures, PDFs (text and pages), .docx
   and folders (node_modules, .git, build folders, binary and packed files are skipped; the heaviest files
   are listed).
-- **21 models in four families**, a general "about this in any model" number, a table sorted by tokens,
+- **23 models in four families** (prices from the official pages on 13.12.2026), a general "about this in any model" number, a table sorted by tokens,
   price or window share and filtered by family.
 - **Price** of the request with the answer length, the prompt cache and long-context rates (Claude Haiku
-  5.5 over 100K, GPT over 272K). Every price can be edited.
+  5.5 over 100K, GPT over 272K) and the **Batch API** (half price). Every price can be edited.
+- **Requests a day:** what a stream of the same requests costs a day and a month, in the card and as a table
+  column - the question every LLM price calculator answers.
+- **Copy the table** into a spreadsheet or **download it as CSV** (in the shown order and family).
 - **Context window** bar for every model, "does not fit" with the overflow.
-- **Tokens in the text:** each token coloured, by GPT (o200k) or an open tokenizer.
+- **Tokens in the text:** each token coloured, by GPT (o200k) or an open tokenizer, with its **id** on request.
 - **How to spend less:** shrink a photo, send text instead of a PDF, drop extra spaces, the cache - with the
   saving in tokens.
 - **Text statistics, history** of the last 30 counts, a rough **subscription** card, Russian and English,
@@ -91,11 +98,16 @@ npm run test:web
 npm run mutate
 ```
 
-- **Core laws (vitest + fast-check, 85):** the tables of the Anthropic and OpenAI docs, resized pictures
+- **Core laws (vitest + fast-check, 100):** Batch is exactly half on any input, a month is 30 days of the day,
+  requests a day clamp to 0..10 000 000 and never throw, CSV reads back into the same cells (commas, quotes,
+  line breaks in a name), token ids rebuild every piece, the tables of the Anthropic and OpenAI docs, resized pictures
   never exceed the limits and keep the aspect, adding an input never lowers a total, the total is the sum
   of its parts, cost is linear, long-context and cache rates, token pieces join back into the text (any
   Unicode), history never grows past 30 and survives broken storage, both languages have the same keys.
-- **Branch coverage:** 97.5 % of the core and all code without a window (threshold 90 %, in CI).
+- **Branch coverage:** 97 % of the core and all code without a window (threshold 90 %, in CI).
+- **0.2.0 (Playwright, 8, `tests/web/volume.spec.cjs`):** a day and a month match the request price, a half-typed
+  number never resets, Batch halves the card and the table, the CSV and the clipboard hold the shown rows, token ids
+  only for an exact tokenizer, all of it survives a reload and a broken saved state.
 - **Page (Playwright, headless Chromium, 22):** no network without a button, pictures, clipboard, PDF,
   .docx, broken files, folders, sorting and filters, highlight, mocked exact counts (the key never in a
   URL), ten themes, both languages, help, broken saved data, history, prices, 360/768/1920 px
@@ -105,8 +117,8 @@ npm run mutate
   20+ px from the edge, the top bar without overlaps or cut text from 1280 to 320 px, the main thing on the first
   screen, sections, keys and focus, the empty state, no mostly-empty panels, effects and reduced motion, the old
   theme moving over.
-- **Mutants:** `tools/mutate.js` breaks one core rule at a time (37), `tools/ui-mutate.cjs` one look rule at a
-  time on a copy of the page (31) - every one is caught.
+- **Mutants:** `tools/mutate.js` breaks one core rule at a time (56), `tools/ui-mutate.cjs` one look rule at a
+  time on a copy of the page (46) - every one is caught.
 
 ## Third-party code
 

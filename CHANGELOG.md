@@ -19,6 +19,24 @@ The look and use of a real service (task 79) and the 10 themes of Paint Pro (П-
   every theme background.
 - Laws: tests/web/ui.spec.cjs (18) with tools/ui-mutate.cjs (31 mutants); core theme laws and 8 new core mutants.
 
+What the best LLM price calculators and tokenizer pages have (13.12):
+
+- **Requests a day:** a day and a 30-day month of the same requests, in the result card and as a "Per month"
+  column (sortable), shown once the number is above one.
+- **Batch API:** half price for input and answer (on top of the cache and long-context rates), with a note.
+- **Copy** the shown table (tab-separated, pastes cell by cell into Excel or Google Sheets) and **Download CSV**
+  (UTF-8 with a BOM, RFC 4180 quoting). In the program only writing to the clipboard is allowed.
+- **Token ids** under every token piece in "Show the tokens" (only for an exact tokenizer, behind a switch).
+- **Prices from the official pages on 13.12.2026:** Gemini 4 Carbon 4 / 20 (the introductory price ended), Gemini 4
+  Argon is retired on 15.12 - Gemini 4 Neon 3 / 15 takes its place, new GPT-6.3 Astra 8 / 40 and GPT-6.2 Sol 2 / 10;
+  Gemini 3.8 Flash keeps its introductory price until 31.12 (a note says it doubles), Gemini 2.5 Flash is no longer on
+  Google's price list (a note says so).
+- Sums in the thousands get a separator ($2 728,95 / $2,728.95); prices sit in two columns without a hole under Claude.
+- Fixed on the way: a broken saved state (an object instead of a number) stopped the page; the top bar marked
+  History instead of the pressed Prices at the end of the page; accuracy badges in the selected row were hard to read; both README files showed a missing picture (light.png)
+  in Sunset (3.9:1), Retro 95 and Macintosh 84 (1.3:1).
+- Laws: tests/core/volume.test.js (14, one checks every README picture exists - light.png was missing) with 19 new core mutants, tests/web/volume.spec.cjs (8) with 15 new page mutants.
+
 ## 0.1.0 - 2026-11-19
 
 First version.

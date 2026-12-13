@@ -207,3 +207,18 @@ describe('деньги крупно и свежесть цен', () => {
     expect(p('gpt-6.3-astra').price).toMatchObject({ in: 8, out: 40, cacheRead: 0.4, longFrom: 272_000 });
   });
 });
+
+describe('README', () => {
+  // 13.12: в обоих README стоял кадр docs/screens/light.png, которого нет - на GitHub вместо картинки была пустая рамка
+  it('каждая картинка из README есть в репозитории', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve(import.meta.dirname, '..', '..');
+    for (const f of ['README.md', 'README.ru.md']) {
+      const text = fs.readFileSync(path.join(root, f), 'utf8');
+      const pics = [...text.matchAll(/\]\(((?:docs|assets)\/[^)\s]+\.(?:png|svg|jpg|gif))\)/g)].map((m) => m[1]);
+      expect(pics.length, f).toBeGreaterThan(3);
+      for (const p of pics) expect(fs.existsSync(path.join(root, p)), `${f}: ${p}`).toBe(true);
+    }
+  });
+});
